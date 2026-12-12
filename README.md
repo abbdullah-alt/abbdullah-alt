@@ -22,11 +22,9 @@
   </picture>
 </p>
 
+## 🏙️ Contribution City
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: light)" srcset="https://www.gitskins.com/api/section/heatmap?username=abbdullah-alt&theme=github-dark&mode=light" />
-    <img height="280em" src="https://www.gitskins.com/api/section/heatmap?username=abbdullah-alt&theme=github-dark&mode=dark" alt="abbdullah-alt's Activity Graph" />
-  </picture>
+  <img src="https://raw.githubusercontent.com/abbdullah-alt/abbdullah-alt/output/contribution-city.svg" alt="Abdullah Tariq's Contribution City" width="100%" />
 </p>
 
 ## 🛠️ Languages & Tools

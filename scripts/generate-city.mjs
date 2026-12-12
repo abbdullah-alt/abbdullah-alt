@@ -1,0 +1,590 @@
+/**
+ * Contribution City SVG Generator
+ *
+ * Fetches a user's 53-week GitHub contribution calendar and renders an
+ * isometric city skyline where each day is a lot or building whose height
+ * and architectural tier scale with the number of commits made on that day.
+ */
+
+import fs from 'node:fs';
+import path from 'node:path';
+import { execFileSync } from 'node:child_process';
+
+const CANVAS_WIDTH = 920;
+const CANVAS_HEIGHT = 425;
+const ORIGIN_X = 128;
+const ORIGIN_Y = 172;
+const WEEK_DX = 14.0;
+const WEEK_DY = 2.2;
+const DAY_DX = -12.0;
+const DAY_DY = 8.5;
+
+const MONTH_NAMES = [
+  'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+  'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+];
+
+const TIER_PALETTES = {
+  1: {
+    name: 'Low-rise',
+    left: '#1e3a5f',
+    right: '#132742',
+    roof: '#38bdf8',
+    roofStroke: '#7dd3fc',
+    trim: '#0284c7',
+    windowColors: ['#7dd3fc', '#bae6fd', '#fde68a'],
+  },
+  2: {
+    name: 'Mid-rise',
+    left: '#155e75',
+    right: '#0e4152',
+    roof: '#22d3ee',
+    roofStroke: '#67e8f9',
+    trim: '#06b6d4',
+    windowColors: ['#67e8f9', '#fde68a', '#bae6fd'],
+  },
+  3: {
+    name: 'High-rise',
+    left: '#0f766e',
+    right: '#0a4f4a',
+    roof: '#2dd4bf',
+    roofStroke: '#99f6e4',
+    trim: '#14b8a6',
+    windowColors: ['#99f6e4', '#fde68a', '#7dd3fc'],
+  },
+  4: {
+    name: 'Skyscraper',
+    left: '#047857',
+    right: '#064e3b',
+    roof: '#34d399',
+    roofStroke: '#a7f3d0',
+    trim: '#fbbf24',
+    windowColors: ['#fde68a', '#6ee7b7', '#7dd3fc'],
+  },
+};
+
+function parseArgs(argv) {
+  const args = {
+    username: 'abbdullah-alt',
+    output: 'contribution-city.svg',
+  };
+
+  for (let i = 0; i < argv.length; i += 1) {
+    const token = argv[i];
+    if (token === '--username' && argv[i + 1]) {
+      args.username = argv[++i];
+    } else if (token === '--output' && argv[i + 1]) {
+      args.output = argv[++i];
+    }
+  }
+  return args;
+}
+
+function escapeXml(value) {
+  return String(value)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function fmt(n) {
+  return Number(n.toFixed(1));
+}
+
+function pts(points) {
+  return points.map(([x, y]) => `${fmt(x)},${fmt(y)}`).join(' ');
+}
+
+function project(w, d, z = 0) {
+  return [
+    ORIGIN_X + w * WEEK_DX + d * DAY_DX,
+    ORIGIN_Y + w * WEEK_DY + d * DAY_DY - z,
+  ];
+}
+
+function resolveGhCandidates() {
+  const explicit = [
+    'C:\\Program Files\\GitHub CLI\\gh.exe',
+    process.env.LOCALAPPDATA
+      ? path.join(process.env.LOCALAPPDATA, 'Programs', 'GitHub CLI', 'gh.exe')
+      : null,
+  ].filter((p) => p && fs.existsSync(p));
+
+  return ['gh', ...explicit];
+}
+
+async function fetchContributionCalendar(username) {
+  const query = `
+    query($login: String!) {
+      user(login: $login) {
+        contributionsCollection {
+          contributionCalendar {
+            totalContributions
+            weeks {
+              contributionDays {
+                date
+                contributionCount
+                weekday
+              }
+            }
+          }
+        }
+      }
+    }
+  `;
+
+  let payload = null;
+  const token = process.env.GITHUB_TOKEN || process.env.GH_TOKEN;
+
+  if (token) {
+    const res = await fetch('https://api.github.com/graphql', {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${token}`,
+        'Content-Type': 'application/json',
+        'User-Agent': 'abbdullah-alt-city-generator',
+      },
+      body: JSON.stringify({ query, variables: { login: username } }),
+    });
+    if (!res.ok) {
+      throw new Error(`GitHub GraphQL API failed with HTTP ${res.status}`);
+    }
+    payload = await res.json();
+  } else {
+    let lastErr = null;
+    for (const ghBin of resolveGhCandidates()) {
+      try {
+        const raw = execFileSync(
+          ghBin,
+          ['api', 'graphql', '-f', `query=${query}`, '-f', `login=${username}`],
+          { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }
+        );
+        payload = JSON.parse(raw);
+        break;
+      } catch (err) {
+        lastErr = err;
+      }
+    }
+    if (!payload) {
+      throw new Error(
+        `Unable to fetch GitHub GraphQL calendar (no GITHUB_TOKEN and gh failed): ${lastErr?.message ?? 'unknown error'}`
+      );
+    }
+  }
+
+  if (payload.errors?.length) {
+    throw new Error(`GitHub GraphQL error: ${payload.errors[0].message}`);
+  }
+
+  const calendar = payload.data?.user?.contributionsCollection?.contributionCalendar;
+  if (!calendar || !Array.isArray(calendar.weeks)) {
+    throw new Error('GitHub GraphQL response did not return contributionCalendar.');
+  }
+
+  return calendar;
+}
+
+function computeStats(calendar) {
+  const days = calendar.weeks
+    .flatMap((w) => w.contributionDays || [])
+    .slice()
+    .sort((a, b) => a.date.localeCompare(b.date));
+
+  let activeDays = 0;
+  let maxCount = 0;
+  let maxDate = '';
+  let bestStreak = 0;
+  let running = 0;
+
+  for (const day of days) {
+    const count = Number(day.contributionCount) || 0;
+    if (count > 0) {
+      activeDays += 1;
+      running += 1;
+      if (running > bestStreak) {
+        bestStreak = running;
+      }
+      if (count > maxCount) {
+        maxCount = count;
+        maxDate = day.date;
+      }
+    } else {
+      running = 0;
+    }
+  }
+
+  // Current streak: consecutive active days ending at the latest day (or yesterday if today is 0).
+  let currentStreak = 0;
+  if (days.length > 0) {
+    let idx = days.length - 1;
+    if ((Number(days[idx].contributionCount) || 0) === 0) {
+      idx -= 1;
+    }
+    while (idx >= 0 && (Number(days[idx].contributionCount) || 0) > 0) {
+      currentStreak += 1;
+      idx -= 1;
+    }
+  }
+
+  return {
+    totalContributions: Number(calendar.totalContributions) || 0,
+    activeDays,
+    maxCount,
+    maxDate,
+    currentStreak,
+    bestStreak,
+  };
+}
+
+function hashSeed(str) {
+  let h = 2166136261;
+  for (let i = 0; i < str.length; i += 1) {
+    h ^= str.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+}
+
+function bilerp(p00, p10, p11, p01, u, v) {
+  const x =
+    (1 - u) * (1 - v) * p00[0] +
+    u * (1 - v) * p10[0] +
+    u * v * p11[0] +
+    (1 - u) * v * p01[0];
+  const y =
+    (1 - u) * (1 - v) * p00[1] +
+    u * (1 - v) * p10[1] +
+    u * v * p11[1] +
+    (1 - u) * v * p01[1];
+  return [x, y];
+}
+
+function renderFaceWindows(p00, p10, p11, p01, height, dateKey, faceId, palette) {
+  const floors = Math.max(1, Math.floor((height - 6) / 8));
+  const cols = 2;
+  const out = [];
+
+  for (let f = 0; f < floors; f += 1) {
+    const v0 = (f * 8 + 4) / height;
+    const v1 = (f * 8 + 8) / height;
+    if (v1 > 0.94) continue;
+
+    for (let c = 0; c < cols; c += 1) {
+      const seed = hashSeed(`${dateKey}:${faceId}:${f}:${c}`);
+      if (seed % 10 < 3) continue; // ~70% lit windows
+
+      const u0 = c === 0 ? 0.18 : 0.56;
+      const u1 = c === 0 ? 0.42 : 0.80;
+      const color = palette.windowColors[seed % palette.windowColors.length];
+      const opacity = (0.62 + ((seed >> 4) % 35) / 100).toFixed(2);
+
+      const q00 = bilerp(p00, p10, p11, p01, u0, v0);
+      const q10 = bilerp(p00, p10, p11, p01, u1, v0);
+      const q11 = bilerp(p00, p10, p11, p01, u1, v1);
+      const q01 = bilerp(p00, p10, p11, p01, u0, v1);
+
+      out.push(
+        `<polygon points="${pts([q00, q10, q11, q01])}" fill="${color}" fill-opacity="${opacity}" />`
+      );
+    }
+  }
+
+  return out.join('');
+}
+
+function renderIsoBox(w0, w1, d0, d1, z0, z1, palette, dateKey, withWindows) {
+  const nw = project(w0, d0, z0);
+  const ne = project(w1, d0, z0);
+  const se = project(w1, d1, z0);
+  const sw = project(w0, d1, z0);
+
+  const nwt = project(w0, d0, z1);
+  const net = project(w1, d0, z1);
+  const set = project(w1, d1, z1);
+  const swt = project(w0, d1, z1);
+
+  const height = z1 - z0;
+  const parts = [
+    `<polygon points="${pts([sw, se, set, swt])}" fill="${palette.left}" stroke="#0b1322" stroke-width="0.6" stroke-linejoin="round" />`,
+    `<polygon points="${pts([se, ne, net, set])}" fill="${palette.right}" stroke="#0b1322" stroke-width="0.6" stroke-linejoin="round" />`,
+    `<polygon points="${pts([nwt, net, set, swt])}" fill="${palette.roof}" stroke="${palette.roofStroke}" stroke-width="0.6" stroke-linejoin="round" />`,
+  ];
+
+  if (withWindows && height >= 14) {
+    parts.push(renderFaceWindows(sw, se, set, swt, height, dateKey, 'L', palette));
+    parts.push(renderFaceWindows(se, ne, net, set, height, dateKey, 'R', palette));
+  }
+
+  return parts.join('');
+}
+
+function renderBuilding(w, d, day, scaleMax) {
+  const count = Number(day.contributionCount) || 0;
+  const g = 0.14;
+  const w0 = w + g;
+  const w1 = w + 1 - g;
+  const d0 = d + g;
+  const d1 = d + 1 - g;
+
+  if (count <= 0) {
+    const n = project(w0, d0, 0);
+    const e = project(w1, d0, 0);
+    const s = project(w1, d1, 0);
+    const west = project(w0, d1, 0);
+    return `<polygon points="${pts([n, e, s, west])}" fill="#111c2d" stroke="#1e293b" stroke-width="0.6" />`;
+  }
+
+  const ratio = Math.min(1, count / scaleMax);
+  const height = Math.round(16 + 96 * Math.pow(ratio, 0.72));
+  const tier = ratio > 0.8 ? 4 : ratio > 0.55 ? 3 : ratio > 0.25 ? 2 : 1;
+  const palette = TIER_PALETTES[tier];
+
+  const parts = [
+    renderIsoBox(w0, w1, d0, d1, 0, height, palette, day.date, true),
+  ];
+
+  if (tier === 2) {
+    // Mid-rise rooftop mechanical penthouse
+    parts.push(renderIsoBox(w + 0.30, w + 0.70, d + 0.30, d + 0.70, height, height + 6, palette, day.date, false));
+  } else if (tier === 3) {
+    // High-rise setback crown
+    parts.push(renderIsoBox(w + 0.25, w + 0.75, d + 0.25, d + 0.75, height, height + 9, palette, day.date, false));
+  } else if (tier === 4) {
+    // Skyscraper stepped crown + spire + pulsing beacon
+    parts.push(renderIsoBox(w + 0.24, w + 0.76, d + 0.24, d + 0.76, height, height + 10, palette, day.date, false));
+    parts.push(renderIsoBox(w + 0.37, w + 0.63, d + 0.37, d + 0.63, height + 10, height + 17, palette, day.date, false));
+    const spireBase = project(w + 0.5, d + 0.5, height + 17);
+    const spireTip = project(w + 0.5, d + 0.5, height + 29);
+    parts.push(
+      `<line x1="${fmt(spireBase[0])}" y1="${fmt(spireBase[1])}" x2="${fmt(spireTip[0])}" y2="${fmt(spireTip[1])}" stroke="#a7f3d0" stroke-width="1.3" stroke-linecap="round" />`
+    );
+    parts.push(
+      `<circle class="beacon" cx="${fmt(spireTip[0])}" cy="${fmt(spireTip[1])}" r="2.2" fill="#fbbf24" />`
+    );
+  }
+
+  return `<g><title>${escapeXml(`${day.date}: ${count} contribution${count === 1 ? '' : 's'}`)}</title>${parts.join('')}</g>`;
+}
+
+function renderIslandPlatform(numWeeks) {
+  const pad = 0.35;
+  const wMin = -pad;
+  const wMax = numWeeks + pad;
+  const dMin = -pad;
+  const dMax = 7 + pad;
+  const depth = 11;
+
+  const nw = project(wMin, dMin, 0);
+  const ne = project(wMax, dMin, 0);
+  const se = project(wMax, dMax, 0);
+  const sw = project(wMin, dMax, 0);
+
+  const seb = project(wMax, dMax, -depth);
+  const swb = project(wMin, dMax, -depth);
+  const neb = project(wMax, dMin, -depth);
+
+  return `
+    <g>
+      <polygon points="${pts([sw, se, seb, swb])}" fill="#0c1526" stroke="#1e293b" stroke-width="1" />
+      <polygon points="${pts([se, ne, neb, seb])}" fill="#080f1c" stroke="#1e293b" stroke-width="1" />
+      <polygon points="${pts([nw, ne, se, sw])}" fill="#0d172a" stroke="#1e293b" stroke-width="1" />
+      <polyline points="${pts([sw, se, ne])}" fill="none" stroke="#38bdf8" stroke-opacity="0.35" stroke-width="1.2" />
+    </g>
+  `;
+}
+
+function renderMonthLabels(weeks) {
+  const labels = [];
+  let lastMonth = -1;
+  let lastLabelX = -999;
+
+  for (let w = 0; w < weeks.length; w += 1) {
+    const firstDay = weeks[w]?.contributionDays?.[0];
+    if (!firstDay?.date) continue;
+    const monthIdx = Number(firstDay.date.slice(5, 7)) - 1;
+    if (monthIdx !== lastMonth) {
+      const [x, y] = project(w + 0.5, -0.55, 0);
+      if (x - lastLabelX >= 36) {
+        labels.push(
+          `<text x="${fmt(x)}" y="${fmt(y)}" text-anchor="middle" fill="#64748b" font-size="9.5" font-weight="600" font-family="'Segoe UI', system-ui, -apple-system, sans-serif">${MONTH_NAMES[monthIdx]}</text>`
+        );
+        lastLabelX = x;
+      }
+      lastMonth = monthIdx;
+    }
+  }
+
+  return labels.join('');
+}
+
+function renderBackdropStars() {
+  const starCoords = [
+    [68, 56, 1.1, 'star-a'],
+    [142, 42, 0.9, 'star-b'],
+    [224, 68, 1.2, 'star-a'],
+    [315, 48, 0.8, 'star-c'],
+    [412, 62, 1.0, 'star-b'],
+    [520, 44, 1.2, 'star-a'],
+    [618, 66, 0.9, 'star-c'],
+    [712, 49, 1.1, 'star-b'],
+    [846, 86, 1.0, 'star-a'],
+    [878, 134, 0.8, 'star-c'],
+  ];
+
+  const stars = starCoords
+    .map(
+      ([x, y, r, cls]) =>
+        `<circle class="${cls}" cx="${x}" cy="${y}" r="${r}" fill="#e2e8f0" />`
+    )
+    .join('');
+
+  // Crescent moon in upper right sky
+  const moon = `
+    <g transform="translate(838, 62)">
+      <circle cx="0" cy="0" r="14" fill="#fde68a" fill-opacity="0.14" />
+      <path d="M 3,-9 A 9.5,9.5 0 1,0 10,6 A 7.5,7.5 0 1,1 3,-9 Z" fill="#fef08a" fill-opacity="0.88" />
+    </g>
+  `;
+
+  return `${stars}${moon}`;
+}
+
+function renderLegend() {
+  const items = [
+    { label: 'Lot', color: '#1e293b' },
+    { label: 'Low', color: TIER_PALETTES[1].roof },
+    { label: 'Mid', color: TIER_PALETTES[2].roof },
+    { label: 'High', color: TIER_PALETTES[3].roof },
+    { label: 'Skyscraper', color: TIER_PALETTES[4].roof },
+  ];
+
+  let cursorX = 630;
+  return items
+    .map((item) => {
+      const swatch = `<rect x="${cursorX}" y="22" width="9" height="9" rx="2" fill="${item.color}" />`;
+      const text = `<text x="${cursorX + 13}" y="30" fill="#94a3b8" font-size="10" font-weight="600" font-family="'Segoe UI', system-ui, -apple-system, sans-serif">${item.label}</text>`;
+      cursorX += item.label.length * 6 + 24;
+      return `${swatch}${text}`;
+    })
+    .join('');
+}
+
+export function generateCitySvg(username, calendar, stats) {
+  const safeUser = escapeXml(username);
+  const weeks = calendar.weeks || [];
+  const scaleMax = Math.max(stats.maxCount, 10);
+
+  const buildings = [];
+  for (let w = 0; w < weeks.length; w += 1) {
+    const weekDays = weeks[w]?.contributionDays || [];
+    for (let d = 0; d < weekDays.length; d += 1) {
+      buildings.push(renderBuilding(w, d, weekDays[d], scaleMax));
+    }
+  }
+
+  const statsColumns = [
+    { label: 'CONTRIBUTIONS', value: stats.totalContributions, accent: false },
+    { label: 'ACTIVE DAYS', value: stats.activeDays, accent: false },
+    { label: 'TALLEST TOWER', value: `${stats.maxCount} commits`, accent: true },
+    { label: 'CURRENT STREAK', value: `${stats.currentStreak}d`, accent: false },
+    { label: 'BEST STREAK', value: `${stats.bestStreak}d`, accent: false },
+  ];
+
+  const statsMarkup = statsColumns
+    .map((col, idx) => {
+      const x = 92 + idx * 184;
+      return `
+        <g>
+          <text x="${x}" y="384" text-anchor="middle" fill="#64748b" font-size="10" font-weight="700" letter-spacing="1.1" font-family="'Segoe UI', system-ui, -apple-system, sans-serif">
+            ${col.label}
+          </text>
+          <text x="${x}" y="406" text-anchor="middle" fill="${col.accent ? '#34d399' : '#e2e8f0'}" font-size="16" font-weight="800" font-family="'Segoe UI', system-ui, -apple-system, sans-serif">
+            ${escapeXml(col.value)}
+          </text>
+        </g>
+      `;
+    })
+    .join('');
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${CANVAS_WIDTH} ${CANVAS_HEIGHT}" width="${CANVAS_WIDTH}" height="${CANVAS_HEIGHT}" role="img" aria-label="Contribution City for ${safeUser}: ${stats.totalContributions} contributions">
+  <defs>
+    <linearGradient id="city-bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0b0f17" />
+      <stop offset="55%" stop-color="#0f172a" />
+      <stop offset="100%" stop-color="#090d16" />
+    </linearGradient>
+    <radialGradient id="city-horizon" cx="50%" cy="48%" r="52%">
+      <stop offset="0%" stop-color="#0ea5e9" stop-opacity="0.16" />
+      <stop offset="60%" stop-color="#10b981" stop-opacity="0.06" />
+      <stop offset="100%" stop-color="#090d16" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+
+  <style><![CDATA[
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.28; }
+      50% { opacity: 0.92; }
+    }
+    @keyframes beacon-pulse {
+      0%, 100% { opacity: 0.35; }
+      50% { opacity: 1; }
+    }
+    .star-a { animation: twinkle 3.6s ease-in-out infinite; }
+    .star-b { animation: twinkle 4.8s ease-in-out 1.1s infinite; }
+    .star-c { animation: twinkle 5.4s ease-in-out 2.2s infinite; }
+    .beacon { animation: beacon-pulse 1.8s ease-in-out infinite; }
+  ]]></style>
+
+  <!-- Card Frame -->
+  <rect x="1" y="1" width="${CANVAS_WIDTH - 2}" height="${CANVAS_HEIGHT - 2}" rx="18" fill="url(#city-bg)" stroke="#1e293b" stroke-width="1.5" />
+  <ellipse cx="460" cy="210" rx="410" ry="135" fill="url(#city-horizon)" />
+
+  <!-- Corner Accents -->
+  <path d="M 18,32 L 18,18 L 32,18" fill="none" stroke="#38bdf8" stroke-width="2" stroke-opacity="0.6" stroke-linecap="round" />
+  <path d="M 888,18 L 902,18 L 902,32" fill="none" stroke="#34d399" stroke-width="2" stroke-opacity="0.6" stroke-linecap="round" />
+
+  <!-- Sky & Header -->
+  ${renderBackdropStars()}
+  <text x="36" y="30" text-anchor="start" fill="#94a3b8" font-size="10.5" font-weight="700" letter-spacing="1.8" font-family="'Segoe UI', system-ui, -apple-system, sans-serif">
+    CONTRIBUTION CITY · @${safeUser.toUpperCase()}
+  </text>
+  ${renderLegend()}
+
+  <!-- Isometric City -->
+  ${renderIslandPlatform(weeks.length)}
+  ${renderMonthLabels(weeks)}
+  <g>
+    ${buildings.join('')}
+  </g>
+
+  <!-- Bottom Stats Strip -->
+  <line x1="28" y1="364" x2="892" y2="364" stroke="#1e293b" stroke-width="1" />
+  ${statsMarkup}
+</svg>
+`;
+}
+
+async function main() {
+  const args = parseArgs(process.argv.slice(2));
+  const calendar = await fetchContributionCalendar(args.username);
+  const stats = computeStats(calendar);
+  const svg = generateCitySvg(args.username, calendar, stats);
+
+  const outPath = path.resolve(process.cwd(), args.output);
+  fs.mkdirSync(path.dirname(outPath), { recursive: true });
+  fs.writeFileSync(outPath, svg, 'utf8');
+
+  console.log(
+    `Generated ${outPath} for @${args.username}: ` +
+      `total=${stats.totalContributions}, activeDays=${stats.activeDays}, ` +
+      `max=${stats.maxCount} (${stats.maxDate || 'n/a'}), ` +
+      `currentStreak=${stats.currentStreak}d, bestStreak=${stats.bestStreak}d`
+  );
+}
+
+main().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});
