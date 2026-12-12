@@ -3,7 +3,10 @@
 <img src="https://i.pinimg.com/originals/42/b4/22/42b4229a9ec3145edaa895b2415dd720.gif" alt="Banner" width="100%" />
 
 <p align="center">
-  <img src="https://readme-typing-svg.demolab.com/?font=Fira+Code&weight=600&size=18&duration=3000&pause=1000&color=38BDF8&center=true&vCenter=true&width=640&lines=Full-Stack+%26+Frontend+Developer;Building+AI-Powered+Web+Tools;Next.js+%E2%80%A2+FastAPI+%E2%80%A2+C%2B%2B+Software" alt="Typing SVG" />
+  <picture>
+    <source media="(prefers-color-scheme: light)" srcset="https://readme-typing-svg.demolab.com/?font=Fira+Code&weight=600&size=18&duration=3000&pause=1000&color=0284C7&center=true&vCenter=true&width=640&lines=Full-Stack+%26+Frontend+Developer;Building+AI-Powered+Web+Tools;Next.js+%E2%80%A2+FastAPI+%E2%80%A2+C%2B%2B+Software" />
+    <img src="https://readme-typing-svg.demolab.com/?font=Fira+Code&weight=600&size=18&duration=3000&pause=1000&color=38BDF8&center=true&vCenter=true&width=640&lines=Full-Stack+%26+Frontend+Developer;Building+AI-Powered+Web+Tools;Next.js+%E2%80%A2+FastAPI+%E2%80%A2+C%2B%2B+Software" alt="Typing SVG" />
+  </picture>
 </p>
 
 ## 📌 About Me
@@ -11,12 +14,18 @@
 
 ## 👁️ Dojutsu Evolution
 <p align="center">
-  <img src="assets/dojutsu.svg" alt="Abdullah Tariq's Naruto Dojutsu Evolution" width="100%" />
+  <picture>
+    <source media="(prefers-color-scheme: light)" srcset="assets/dojutsu-light.svg" />
+    <img src="assets/dojutsu.svg" alt="Abdullah Tariq's Naruto Dojutsu Evolution" width="100%" />
+  </picture>
 </p>
 
 ## 📊 GitHub Stats & Trophies
 <p align="center">
-  <img src="https://streak-stats.demolab.com/?user=abbdullah-alt&theme=nightowl&hide_border=true&cache_seconds=86400" alt="abbdullah-alt's GitHub Streak" />
+  <picture>
+    <source media="(prefers-color-scheme: light)" srcset="https://streak-stats.demolab.com/?user=abbdullah-alt&theme=default&hide_border=true&cache_seconds=86400" />
+    <img src="https://streak-stats.demolab.com/?user=abbdullah-alt&theme=nightowl&hide_border=true&cache_seconds=86400" alt="abbdullah-alt's GitHub Streak" />
+  </picture>
 </p>
 
 <p align="center">
@@ -28,7 +37,10 @@
 
 ## 🏙️ Contribution City
 <p align="center">
-  <img src="https://raw.githubusercontent.com/abbdullah-alt/abbdullah-alt/output/contribution-city.svg" alt="Abdullah Tariq's Contribution City" width="100%" />
+  <picture>
+    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/abbdullah-alt/abbdullah-alt/output/contribution-city-light.svg" />
+    <img src="https://raw.githubusercontent.com/abbdullah-alt/abbdullah-alt/output/contribution-city.svg" alt="Abdullah Tariq's Contribution City" width="100%" />
+  </picture>
 </p>
 
 ## 🛠️ Languages & Tools
@@ -44,7 +56,10 @@
 > ## Frontend
 <p align="center">
   <img src="https://raw.githubusercontent.com/devicons/devicon/master/icons/react/react-original.svg" alt="React" width="48" height="48" />
-  <img src="https://cdn.worldvectorlogo.com/logos/nextjs-2.svg" alt="Next.js" width="48" height="48" />
+  <picture>
+    <source media="(prefers-color-scheme: light)" srcset="https://cdn.worldvectorlogo.com/logos/nextjs-2.svg" />
+    <img src="https://raw.githubusercontent.com/devicons/devicon/master/icons/nextjs/nextjs-original.svg" alt="Next.js" width="48" height="48" />
+  </picture>
   <img src="https://raw.githubusercontent.com/devicons/devicon/master/icons/html5/html5-original.svg" alt="HTML5" width="48" height="48" />
   <img src="https://raw.githubusercontent.com/devicons/devicon/master/icons/css3/css3-original.svg" alt="CSS3" width="48" height="48" />
   <img src="https://www.vectorlogo.zone/logos/tailwindcss/tailwindcss-icon.svg" alt="Tailwind CSS" width="48" height="48" />
@@ -65,7 +80,7 @@
 
 ## 🔗 Connect with Me
 <p align="center">
-  <a href="https://github.com/abbdullah-alt" target="_blank"><img src="https://raw.githubusercontent.com/gauravghongde/social-icons/9d939e1c5b7ea4a24ac39c3e4631970c0aa1b920/SVG/Color/Github.svg" alt="GitHub" width="40" height="40" /></a>
+  <a href="https://github.com/abbdullah-alt" target="_blank"><picture><source media="(prefers-color-scheme: light)" srcset="https://cdn.simpleicons.org/github/181717" /><img src="https://cdn.simpleicons.org/github/ffffff" alt="GitHub" width="40" height="40" /></picture></a>
   &nbsp;&nbsp;
   <a href="https://www.linkedin.com/in/abdullah-tariq-973b3a358" target="_blank"><img src="https://raw.githubusercontent.com/gauravghongde/social-icons/9d939e1c5b7ea4a24ac39c3e4631970c0aa1b920/SVG/Color/LinkedIN.svg" alt="LinkedIn" width="40" height="40" /></a>
 </p>

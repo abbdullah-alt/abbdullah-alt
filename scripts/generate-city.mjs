@@ -24,42 +24,130 @@ const MONTH_NAMES = [
   'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
 ];
 
-const TIER_PALETTES = {
-  1: {
-    name: 'Low-rise',
-    left: '#1e3a5f',
-    right: '#132742',
-    roof: '#38bdf8',
-    roofStroke: '#7dd3fc',
-    trim: '#0284c7',
-    windowColors: ['#7dd3fc', '#bae6fd', '#fde68a'],
+const THEMES = {
+  dark: {
+    bgStops: ['#0b0f17', '#0f172a', '#090d16'],
+    cardStroke: '#1e293b',
+    horizonStops: ['#0ea5e9', '#10b981', '#090d16'],
+    horizonOpacities: [0.16, 0.06, 0],
+    headerText: '#94a3b8',
+    legendText: '#94a3b8',
+    lotEmptyFill: '#111c2d',
+    lotEmptyStroke: '#1e293b',
+    lotLegendColor: '#1e293b',
+    islandFront: '#0c1526',
+    islandSide: '#080f1c',
+    islandTop: '#0d172a',
+    islandStroke: '#1e293b',
+    islandRim: '#38bdf8',
+    monthText: '#64748b',
+    dividerStroke: '#1e293b',
+    statsLabel: '#64748b',
+    statsValue: '#e2e8f0',
+    statsAccent: '#34d399',
+    bldgStroke: '#0b1322',
+    spireColor: '#a7f3d0',
+    beaconColor: '#fbbf24',
+    tiers: {
+      1: {
+        name: 'Low-rise',
+        left: '#1e3a5f',
+        right: '#132742',
+        roof: '#38bdf8',
+        roofStroke: '#7dd3fc',
+        trim: '#0284c7',
+        windowColors: ['#7dd3fc', '#bae6fd', '#fde68a'],
+      },
+      2: {
+        name: 'Mid-rise',
+        left: '#155e75',
+        right: '#0e4152',
+        roof: '#22d3ee',
+        roofStroke: '#67e8f9',
+        trim: '#06b6d4',
+        windowColors: ['#67e8f9', '#fde68a', '#bae6fd'],
+      },
+      3: {
+        name: 'High-rise',
+        left: '#0f766e',
+        right: '#0a4f4a',
+        roof: '#2dd4bf',
+        roofStroke: '#99f6e4',
+        trim: '#14b8a6',
+        windowColors: ['#99f6e4', '#fde68a', '#7dd3fc'],
+      },
+      4: {
+        name: 'Skyscraper',
+        left: '#047857',
+        right: '#064e3b',
+        roof: '#34d399',
+        roofStroke: '#a7f3d0',
+        trim: '#fbbf24',
+        windowColors: ['#fde68a', '#6ee7b7', '#7dd3fc'],
+      },
+    },
   },
-  2: {
-    name: 'Mid-rise',
-    left: '#155e75',
-    right: '#0e4152',
-    roof: '#22d3ee',
-    roofStroke: '#67e8f9',
-    trim: '#06b6d4',
-    windowColors: ['#67e8f9', '#fde68a', '#bae6fd'],
-  },
-  3: {
-    name: 'High-rise',
-    left: '#0f766e',
-    right: '#0a4f4a',
-    roof: '#2dd4bf',
-    roofStroke: '#99f6e4',
-    trim: '#14b8a6',
-    windowColors: ['#99f6e4', '#fde68a', '#7dd3fc'],
-  },
-  4: {
-    name: 'Skyscraper',
-    left: '#047857',
-    right: '#064e3b',
-    roof: '#34d399',
-    roofStroke: '#a7f3d0',
-    trim: '#fbbf24',
-    windowColors: ['#fde68a', '#6ee7b7', '#7dd3fc'],
+  light: {
+    bgStops: ['#f0f9ff', '#e0f2fe', '#f8fafc'],
+    cardStroke: '#cbd5e1',
+    horizonStops: ['#38bdf8', '#10b981', '#f8fafc'],
+    horizonOpacities: [0.18, 0.08, 0],
+    headerText: '#334155',
+    legendText: '#475569',
+    lotEmptyFill: '#e2e8f0',
+    lotEmptyStroke: '#cbd5e1',
+    lotLegendColor: '#cbd5e1',
+    islandFront: '#cbd5e1',
+    islandSide: '#94a3b8',
+    islandTop: '#f1f5f9',
+    islandStroke: '#cbd5e1',
+    islandRim: '#0284c7',
+    monthText: '#475569',
+    dividerStroke: '#cbd5e1',
+    statsLabel: '#475569',
+    statsValue: '#0f172a',
+    statsAccent: '#059669',
+    bldgStroke: '#1e293b',
+    spireColor: '#047857',
+    beaconColor: '#f59e0b',
+    tiers: {
+      1: {
+        name: 'Low-rise',
+        left: '#38bdf8',
+        right: '#0284c7',
+        roof: '#7dd3fc',
+        roofStroke: '#0369a1',
+        trim: '#0284c7',
+        windowColors: ['#f8fafc', '#fef08a', '#e0f2fe'],
+      },
+      2: {
+        name: 'Mid-rise',
+        left: '#22d3ee',
+        right: '#0891b2',
+        roof: '#67e8f9',
+        roofStroke: '#0e7490',
+        trim: '#06b6d4',
+        windowColors: ['#f8fafc', '#fef08a', '#cffafe'],
+      },
+      3: {
+        name: 'High-rise',
+        left: '#2dd4bf',
+        right: '#0d9488',
+        roof: '#5eead4',
+        roofStroke: '#0f766e',
+        trim: '#14b8a6',
+        windowColors: ['#f8fafc', '#fef08a', '#ccfbf1'],
+      },
+      4: {
+        name: 'Skyscraper',
+        left: '#34d399',
+        right: '#059669',
+        roof: '#6ee7b7',
+        roofStroke: '#047857',
+        trim: '#f59e0b',
+        windowColors: ['#fef08a', '#ffffff', '#d1fae5'],
+      },
+    },
   },
 };
 
@@ -67,6 +155,7 @@ function parseArgs(argv) {
   const args = {
     username: 'abbdullah-alt',
     output: 'contribution-city.svg',
+    theme: 'dark',
   };
 
   for (let i = 0; i < argv.length; i += 1) {
@@ -75,6 +164,9 @@ function parseArgs(argv) {
       args.username = argv[++i];
     } else if (token === '--output' && argv[i + 1]) {
       args.output = argv[++i];
+    } else if (token === '--theme' && argv[i + 1]) {
+      const val = argv[++i].toLowerCase();
+      args.theme = val === 'light' ? 'light' : 'dark';
     }
   }
   return args;
@@ -304,7 +396,7 @@ function renderFaceWindows(p00, p10, p11, p01, height, dateKey, faceId, palette)
   return out.join('');
 }
 
-function renderIsoBox(w0, w1, d0, d1, z0, z1, palette, dateKey, withWindows) {
+function renderIsoBox(w0, w1, d0, d1, z0, z1, palette, dateKey, withWindows, bldgStroke = '#0b1322') {
   const nw = project(w0, d0, z0);
   const ne = project(w1, d0, z0);
   const se = project(w1, d1, z0);
@@ -317,8 +409,8 @@ function renderIsoBox(w0, w1, d0, d1, z0, z1, palette, dateKey, withWindows) {
 
   const height = z1 - z0;
   const parts = [
-    `<polygon points="${pts([sw, se, set, swt])}" fill="${palette.left}" stroke="#0b1322" stroke-width="0.6" stroke-linejoin="round" />`,
-    `<polygon points="${pts([se, ne, net, set])}" fill="${palette.right}" stroke="#0b1322" stroke-width="0.6" stroke-linejoin="round" />`,
+    `<polygon points="${pts([sw, se, set, swt])}" fill="${palette.left}" stroke="${bldgStroke}" stroke-width="0.6" stroke-linejoin="round" />`,
+    `<polygon points="${pts([se, ne, net, set])}" fill="${palette.right}" stroke="${bldgStroke}" stroke-width="0.6" stroke-linejoin="round" />`,
     `<polygon points="${pts([nwt, net, set, swt])}" fill="${palette.roof}" stroke="${palette.roofStroke}" stroke-width="0.6" stroke-linejoin="round" />`,
   ];
 
@@ -330,7 +422,7 @@ function renderIsoBox(w0, w1, d0, d1, z0, z1, palette, dateKey, withWindows) {
   return parts.join('');
 }
 
-function renderBuilding(w, d, day, scaleMax) {
+function renderBuilding(w, d, day, scaleMax, themeCfg) {
   const count = Number(day.contributionCount) || 0;
   const g = 0.14;
   const w0 = w + g;
@@ -343,39 +435,39 @@ function renderBuilding(w, d, day, scaleMax) {
     const e = project(w1, d0, 0);
     const s = project(w1, d1, 0);
     const west = project(w0, d1, 0);
-    return `<polygon points="${pts([n, e, s, west])}" fill="#111c2d" stroke="#1e293b" stroke-width="0.6" />`;
+    return `<polygon points="${pts([n, e, s, west])}" fill="${themeCfg.lotEmptyFill}" stroke="${themeCfg.lotEmptyStroke}" stroke-width="0.6" />`;
   }
 
   const ratio = Math.min(1, count / scaleMax);
   const tier = count >= 18 ? 4 : count >= 10 ? 3 : count >= 4 ? 2 : 1;
   const rawHeight = Math.round(16 + 96 * Math.pow(ratio, 0.72));
   const height = tier === 4 ? Math.max(76, rawHeight) : rawHeight;
-  const palette = TIER_PALETTES[tier];
+  const palette = themeCfg.tiers[tier];
 
   const parts = [
-    renderIsoBox(w0, w1, d0, d1, 0, height, palette, day.date, true),
+    renderIsoBox(w0, w1, d0, d1, 0, height, palette, day.date, true, themeCfg.bldgStroke),
   ];
 
   if (tier === 2) {
     // Mid-rise rooftop mechanical penthouse
-    parts.push(renderIsoBox(w + 0.30, w + 0.70, d + 0.30, d + 0.70, height, height + 6, palette, day.date, false));
+    parts.push(renderIsoBox(w + 0.30, w + 0.70, d + 0.30, d + 0.70, height, height + 6, palette, day.date, false, themeCfg.bldgStroke));
   } else if (tier === 3) {
     // High-rise setback crown
-    parts.push(renderIsoBox(w + 0.25, w + 0.75, d + 0.25, d + 0.75, height, height + 9, palette, day.date, false));
+    parts.push(renderIsoBox(w + 0.25, w + 0.75, d + 0.25, d + 0.75, height, height + 9, palette, day.date, false, themeCfg.bldgStroke));
   } else if (tier === 4) {
     // Skyscraper stepped crown + spire + pulsing beacon
-    parts.push(renderIsoBox(w + 0.24, w + 0.76, d + 0.24, d + 0.76, height, height + 10, palette, day.date, false));
-    parts.push(renderIsoBox(w + 0.37, w + 0.63, d + 0.37, d + 0.63, height + 10, height + 17, palette, day.date, false));
+    parts.push(renderIsoBox(w + 0.24, w + 0.76, d + 0.24, d + 0.76, height, height + 10, palette, day.date, false, themeCfg.bldgStroke));
+    parts.push(renderIsoBox(w + 0.37, w + 0.63, d + 0.37, d + 0.63, height + 10, height + 17, palette, day.date, false, themeCfg.bldgStroke));
     const spireBase = project(w + 0.5, d + 0.5, height + 17);
     const spireTip = project(w + 0.5, d + 0.5, height + 29);
     parts.push(
-      `<line x1="${fmt(spireBase[0])}" y1="${fmt(spireBase[1])}" x2="${fmt(spireTip[0])}" y2="${fmt(spireTip[1])}" stroke="#a7f3d0" stroke-width="1.3" stroke-linecap="round" />`
+      `<line x1="${fmt(spireBase[0])}" y1="${fmt(spireBase[1])}" x2="${fmt(spireTip[0])}" y2="${fmt(spireTip[1])}" stroke="${themeCfg.spireColor}" stroke-width="1.3" stroke-linecap="round" />`
     );
     parts.push(
-      `<circle class="beacon-ring" cx="${fmt(spireTip[0])}" cy="${fmt(spireTip[1])}" r="4.5" fill="none" stroke="#fbbf24" stroke-width="1" />`
+      `<circle class="beacon-ring" cx="${fmt(spireTip[0])}" cy="${fmt(spireTip[1])}" r="4.5" fill="none" stroke="${themeCfg.beaconColor}" stroke-width="1" />`
     );
     parts.push(
-      `<circle class="beacon" cx="${fmt(spireTip[0])}" cy="${fmt(spireTip[1])}" r="2.2" fill="#fbbf24" />`
+      `<circle class="beacon" cx="${fmt(spireTip[0])}" cy="${fmt(spireTip[1])}" r="2.2" fill="${themeCfg.beaconColor}" />`
     );
   }
 
@@ -383,7 +475,7 @@ function renderBuilding(w, d, day, scaleMax) {
   return `<g class="bldg" style="animation-delay: ${delay}s"><title>${escapeXml(`${day.date}: ${count} contribution${count === 1 ? '' : 's'}`)}</title>${parts.join('')}</g>`;
 }
 
-function renderIslandPlatform(numWeeks) {
+function renderIslandPlatform(numWeeks, themeCfg) {
   const pad = 0.35;
   const wMin = -pad;
   const wMax = numWeeks + pad;
@@ -402,15 +494,15 @@ function renderIslandPlatform(numWeeks) {
 
   return `
     <g>
-      <polygon points="${pts([sw, se, seb, swb])}" fill="#0c1526" stroke="#1e293b" stroke-width="1" />
-      <polygon points="${pts([se, ne, neb, seb])}" fill="#080f1c" stroke="#1e293b" stroke-width="1" />
-      <polygon points="${pts([nw, ne, se, sw])}" fill="#0d172a" stroke="#1e293b" stroke-width="1" />
-      <polyline points="${pts([sw, se, ne])}" fill="none" stroke="#38bdf8" stroke-opacity="0.35" stroke-width="1.2" />
+      <polygon points="${pts([sw, se, seb, swb])}" fill="${themeCfg.islandFront}" stroke="${themeCfg.islandStroke}" stroke-width="1" />
+      <polygon points="${pts([se, ne, neb, seb])}" fill="${themeCfg.islandSide}" stroke="${themeCfg.islandStroke}" stroke-width="1" />
+      <polygon points="${pts([nw, ne, se, sw])}" fill="${themeCfg.islandTop}" stroke="${themeCfg.islandStroke}" stroke-width="1" />
+      <polyline points="${pts([sw, se, ne])}" fill="none" stroke="${themeCfg.islandRim}" stroke-opacity="0.35" stroke-width="1.2" />
     </g>
   `;
 }
 
-function renderMonthLabels(weeks) {
+function renderMonthLabels(weeks, themeCfg) {
   const labels = [];
   let lastMonth = -1;
   let lastLabelX = -999;
@@ -423,7 +515,7 @@ function renderMonthLabels(weeks) {
       const [x, y] = project(w + 0.5, -0.55, 0);
       if (x - lastLabelX >= 36) {
         labels.push(
-          `<text x="${fmt(x)}" y="${fmt(y)}" text-anchor="middle" fill="#64748b" font-size="9.5" font-weight="600" font-family="'Segoe UI', system-ui, -apple-system, sans-serif">${MONTH_NAMES[monthIdx]}</text>`
+          `<text x="${fmt(x)}" y="${fmt(y)}" text-anchor="middle" fill="${themeCfg.monthText}" font-size="9.5" font-weight="600" font-family="'Segoe UI', system-ui, -apple-system, sans-serif">${MONTH_NAMES[monthIdx]}</text>`
         );
         lastLabelX = x;
       }
@@ -434,7 +526,28 @@ function renderMonthLabels(weeks) {
   return labels.join('');
 }
 
-function renderBackdropStars() {
+function renderSkyBackdrop(theme) {
+  if (theme === 'light') {
+    const sun = `
+      <g transform="translate(838, 62)">
+        <circle cx="0" cy="0" r="20" fill="#fde047" fill-opacity="0.28" />
+        <circle cx="0" cy="0" r="12" fill="#facc15" />
+      </g>
+    `;
+    const clouds = `
+      <g class="cloud-a" fill="#ffffff" fill-opacity="0.82">
+        <ellipse cx="195" cy="54" rx="30" ry="9" />
+        <ellipse cx="212" cy="50" rx="20" ry="8" />
+        <ellipse cx="180" cy="52" rx="18" ry="7" />
+      </g>
+      <g class="cloud-b" fill="#ffffff" fill-opacity="0.76">
+        <ellipse cx="565" cy="46" rx="34" ry="9.5" />
+        <ellipse cx="585" cy="42" rx="22" ry="8" />
+        <ellipse cx="548" cy="44" rx="19" ry="7" />
+      </g>
+    `;
+    return `${clouds}${sun}`;
+  }
   const starCoords = [
     [68, 56, 1.1, 'star-a'],
     [142, 42, 0.9, 'star-b'],
@@ -487,27 +600,28 @@ function renderBackdropStars() {
   return `${stars}${clouds}${shootingStar}${moon}`;
 }
 
-function renderLegend() {
+function renderLegend(themeCfg) {
   const items = [
-    { label: 'Lot', color: '#1e293b' },
-    { label: 'Low', color: TIER_PALETTES[1].roof },
-    { label: 'Mid', color: TIER_PALETTES[2].roof },
-    { label: 'High', color: TIER_PALETTES[3].roof },
-    { label: 'Skyscraper', color: TIER_PALETTES[4].roof },
+    { label: 'Lot', color: themeCfg.lotLegendColor },
+    { label: 'Low', color: themeCfg.tiers[1].roof },
+    { label: 'Mid', color: themeCfg.tiers[2].roof },
+    { label: 'High', color: themeCfg.tiers[3].roof },
+    { label: 'Skyscraper', color: themeCfg.tiers[4].roof },
   ];
 
   let cursorX = 630;
   return items
     .map((item) => {
       const swatch = `<rect x="${cursorX}" y="22" width="9" height="9" rx="2" fill="${item.color}" />`;
-      const text = `<text x="${cursorX + 13}" y="30" fill="#94a3b8" font-size="10" font-weight="600" font-family="'Segoe UI', system-ui, -apple-system, sans-serif">${item.label}</text>`;
+      const text = `<text x="${cursorX + 13}" y="30" fill="${themeCfg.legendText}" font-size="10" font-weight="600" font-family="'Segoe UI', system-ui, -apple-system, sans-serif">${item.label}</text>`;
       cursorX += item.label.length * 6 + 24;
       return `${swatch}${text}`;
     })
     .join('');
 }
 
-export function generateCitySvg(username, calendar, stats) {
+export function generateCitySvg(username, calendar, stats, theme = 'dark') {
+  const themeCfg = THEMES[theme] || THEMES.dark;
   const safeUser = escapeXml(username);
   const weeks = calendar.weeks || [];
   const scaleMax = Math.max(stats.maxCount, 10);
@@ -516,7 +630,7 @@ export function generateCitySvg(username, calendar, stats) {
   for (let w = 0; w < weeks.length; w += 1) {
     const weekDays = weeks[w]?.contributionDays || [];
     for (let d = 0; d < weekDays.length; d += 1) {
-      buildings.push(renderBuilding(w, d, weekDays[d], scaleMax));
+      buildings.push(renderBuilding(w, d, weekDays[d], scaleMax, themeCfg));
     }
   }
 
@@ -533,10 +647,10 @@ export function generateCitySvg(username, calendar, stats) {
       const x = 92 + idx * 184;
       return `
         <g>
-          <text x="${x}" y="384" text-anchor="middle" fill="#64748b" font-size="10" font-weight="700" letter-spacing="1.1" font-family="'Segoe UI', system-ui, -apple-system, sans-serif">
+          <text x="${x}" y="384" text-anchor="middle" fill="${themeCfg.statsLabel}" font-size="10" font-weight="700" letter-spacing="1.1" font-family="'Segoe UI', system-ui, -apple-system, sans-serif">
             ${col.label}
           </text>
-          <text x="${x}" y="406" text-anchor="middle" fill="${col.accent ? '#34d399' : '#e2e8f0'}" font-size="16" font-weight="800" font-family="'Segoe UI', system-ui, -apple-system, sans-serif">
+          <text x="${x}" y="406" text-anchor="middle" fill="${col.accent ? themeCfg.statsAccent : themeCfg.statsValue}" font-size="16" font-weight="800" font-family="'Segoe UI', system-ui, -apple-system, sans-serif">
             ${escapeXml(col.value)}
           </text>
         </g>
@@ -547,14 +661,14 @@ export function generateCitySvg(username, calendar, stats) {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${CANVAS_WIDTH} ${CANVAS_HEIGHT}" width="${CANVAS_WIDTH}" height="${CANVAS_HEIGHT}" role="img" aria-label="Contribution City for ${safeUser}: ${stats.totalContributions} contributions">
   <defs>
     <linearGradient id="city-bg" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#0b0f17" />
-      <stop offset="55%" stop-color="#0f172a" />
-      <stop offset="100%" stop-color="#090d16" />
+      <stop offset="0%" stop-color="${themeCfg.bgStops[0]}" />
+      <stop offset="55%" stop-color="${themeCfg.bgStops[1]}" />
+      <stop offset="100%" stop-color="${themeCfg.bgStops[2]}" />
     </linearGradient>
     <radialGradient id="city-horizon" cx="50%" cy="48%" r="52%">
-      <stop offset="0%" stop-color="#0ea5e9" stop-opacity="0.16" />
-      <stop offset="60%" stop-color="#10b981" stop-opacity="0.06" />
-      <stop offset="100%" stop-color="#090d16" stop-opacity="0" />
+      <stop offset="0%" stop-color="${themeCfg.horizonStops[0]}" stop-opacity="${themeCfg.horizonOpacities[0]}" />
+      <stop offset="60%" stop-color="${themeCfg.horizonStops[1]}" stop-opacity="${themeCfg.horizonOpacities[1]}" />
+      <stop offset="100%" stop-color="${themeCfg.horizonStops[2]}" stop-opacity="${themeCfg.horizonOpacities[2]}" />
     </radialGradient>
   </defs>
 
@@ -604,29 +718,29 @@ export function generateCitySvg(username, calendar, stats) {
   ]]></style>
 
   <!-- Card Frame -->
-  <rect x="1" y="1" width="${CANVAS_WIDTH - 2}" height="${CANVAS_HEIGHT - 2}" rx="18" fill="url(#city-bg)" stroke="#1e293b" stroke-width="1.5" />
+  <rect x="1" y="1" width="${CANVAS_WIDTH - 2}" height="${CANVAS_HEIGHT - 2}" rx="18" fill="url(#city-bg)" stroke="${themeCfg.cardStroke}" stroke-width="1.5" />
   <ellipse cx="460" cy="210" rx="410" ry="135" fill="url(#city-horizon)" />
 
   <!-- Corner Accents -->
-  <path d="M 18,32 L 18,18 L 32,18" fill="none" stroke="#38bdf8" stroke-width="2" stroke-opacity="0.6" stroke-linecap="round" />
-  <path d="M 888,18 L 902,18 L 902,32" fill="none" stroke="#34d399" stroke-width="2" stroke-opacity="0.6" stroke-linecap="round" />
+  <path d="M 18,32 L 18,18 L 32,18" fill="none" stroke="${themeCfg.islandRim}" stroke-width="2" stroke-opacity="0.6" stroke-linecap="round" />
+  <path d="M 888,18 L 902,18 L 902,32" fill="none" stroke="${themeCfg.statsAccent}" stroke-width="2" stroke-opacity="0.6" stroke-linecap="round" />
 
   <!-- Sky & Header -->
-  ${renderBackdropStars()}
-  <text x="36" y="30" text-anchor="start" fill="#94a3b8" font-size="10.5" font-weight="700" letter-spacing="1.8" font-family="'Segoe UI', system-ui, -apple-system, sans-serif">
+  ${renderSkyBackdrop(theme)}
+  <text x="36" y="30" text-anchor="start" fill="${themeCfg.headerText}" font-size="10.5" font-weight="700" letter-spacing="1.8" font-family="'Segoe UI', system-ui, -apple-system, sans-serif">
     CONTRIBUTION CITY · @${safeUser.toUpperCase()}
   </text>
-  ${renderLegend()}
+  ${renderLegend(themeCfg)}
 
   <!-- Isometric City -->
-  ${renderIslandPlatform(weeks.length)}
-  ${renderMonthLabels(weeks)}
+  ${renderIslandPlatform(weeks.length, themeCfg)}
+  ${renderMonthLabels(weeks, themeCfg)}
   <g>
     ${buildings.join('')}
   </g>
 
   <!-- Bottom Stats Strip -->
-  <line x1="28" y1="364" x2="892" y2="364" stroke="#1e293b" stroke-width="1" />
+  <line x1="28" y1="364" x2="892" y2="364" stroke="${themeCfg.dividerStroke}" stroke-width="1" />
   ${statsMarkup}
 </svg>
 `;
@@ -636,7 +750,7 @@ async function main() {
   const args = parseArgs(process.argv.slice(2));
   const calendar = await fetchContributionCalendar(args.username);
   const stats = computeStats(calendar);
-  const svg = generateCitySvg(args.username, calendar, stats);
+  const svg = generateCitySvg(args.username, calendar, stats, args.theme);
 
   const outPath = path.resolve(process.cwd(), args.output);
   fs.mkdirSync(path.dirname(outPath), { recursive: true });

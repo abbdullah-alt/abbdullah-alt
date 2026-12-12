@@ -25,19 +25,21 @@ jobs:
         with:
           node-version: '22'
 
-      - name: Generate Dojutsu SVG card
+      - name: Generate Dojutsu SVG cards (dark & light)
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: node scripts/generate-dojutsu.mjs --username "${{ github.repository_owner }}"
-
-      - name: Commit updated Dojutsu card if changed
         run: |
-          if git diff --quiet assets/dojutsu.svg; then
-            echo "No changes to assets/dojutsu.svg"
+          node scripts/generate-dojutsu.mjs --username "${{ github.repository_owner }}" --theme dark --output assets/dojutsu.svg
+          node scripts/generate-dojutsu.mjs --username "${{ github.repository_owner }}" --theme light --output assets/dojutsu-light.svg
+
+      - name: Commit updated Dojutsu cards if changed
+        run: |
+          if git diff --quiet assets/dojutsu.svg assets/dojutsu-light.svg; then
+            echo "No changes to Dojutsu SVG cards"
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add assets/dojutsu.svg
+          git add assets/dojutsu.svg assets/dojutsu-light.svg
           git commit -m "chore(dojutsu): update rank card from live GitHub stats"
           git push

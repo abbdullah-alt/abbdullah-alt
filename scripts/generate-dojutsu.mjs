@@ -19,11 +19,43 @@ import {
 
 const STEP_SEC = 1.6;
 
+const DOJUTSU_THEMES = {
+  dark: {
+    cardBgStops: ['#0b0f17', '#0f172a', '#090d16'],
+    cardBorder: '#1e293b',
+    eyebrowColor: '#64748b',
+    titleColor: '#f8fafc',
+    subtitleColor: '#94a3b8',
+    pipBg: '#0f172a',
+    pipBorder: '#334155',
+    barTrack: '#1e293b',
+    labelColor: '#64748b',
+    valueColor: '#e2e8f0',
+    dividerColor: '#1e293b',
+    ambientOpacity: '0.22',
+  },
+  light: {
+    cardBgStops: ['#f8fafc', '#f1f5f9', '#e2e8f0'],
+    cardBorder: '#cbd5e1',
+    eyebrowColor: '#475569',
+    titleColor: '#0f172a',
+    subtitleColor: '#475569',
+    pipBg: '#e2e8f0',
+    pipBorder: '#94a3b8',
+    barTrack: '#cbd5e1',
+    labelColor: '#475569',
+    valueColor: '#0f172a',
+    dividerColor: '#cbd5e1',
+    ambientOpacity: '0.16',
+  },
+};
+
 function parseArgs(argv) {
   const args = {
     username: 'abbdullah-alt',
     previewTier: null,
     output: 'assets/dojutsu.svg',
+    theme: 'dark',
   };
 
   for (let i = 0; i < argv.length; i += 1) {
@@ -34,6 +66,9 @@ function parseArgs(argv) {
       args.previewTier = Number(argv[++i]);
     } else if (token === '--output' && argv[i + 1]) {
       args.output = argv[++i];
+    } else if (token === '--theme' && argv[i + 1]) {
+      const val = argv[++i].toLowerCase();
+      args.theme = val === 'light' ? 'light' : 'dark';
     }
   }
   return args;
@@ -297,7 +332,8 @@ function buildAwakeningCss(unlockedCount, progressPct) {
   return rules.join('\n');
 }
 
-export function generateDojutsuSvg(username, rank) {
+export function generateDojutsuSvg(username, rank, theme = 'dark') {
+  const themeCfg = DOJUTSU_THEMES[theme] || DOJUTSU_THEMES.dark;
   const { unlockedTiers, currentTier, nextTier, xp, progressPct, xpToNext, stats } = rank;
   const safeUser = escapeXml(username);
 
@@ -331,10 +367,10 @@ export function generateDojutsuSvg(username, rank) {
           <text x="420" y="70" text-anchor="middle" fill="${tier.accent}" font-size="10.5" font-weight="700" letter-spacing="1.2" font-family="'Segoe UI', system-ui, -apple-system, sans-serif">
             TIER ${tier.tier} / ${DOJUTSU_TIERS.length}
           </text>
-          <text x="420" y="106" text-anchor="middle" fill="#f8fafc" font-size="${fontSize}" font-weight="800" font-family="'Segoe UI', system-ui, -apple-system, sans-serif">
+          <text x="420" y="106" text-anchor="middle" fill="${themeCfg.titleColor}" font-size="${fontSize}" font-weight="800" font-family="'Segoe UI', system-ui, -apple-system, sans-serif">
             ${escapeXml(tier.name)}
           </text>
-          <text x="420" y="128" text-anchor="middle" fill="#94a3b8" font-size="12" font-weight="500" font-family="'Segoe UI', system-ui, -apple-system, sans-serif">
+          <text x="420" y="128" text-anchor="middle" fill="${themeCfg.subtitleColor}" font-size="12" font-weight="500" font-family="'Segoe UI', system-ui, -apple-system, sans-serif">
             ${escapeXml(tier.stage)} · ${escapeXml(tier.subtitle)}
           </text>
         </g>
@@ -350,14 +386,14 @@ export function generateDojutsuSvg(username, rank) {
     if (isUnlocked) {
       return `
         <g transform="translate(${cx}, 158)">
-          <circle cx="0" cy="0" r="6" fill="#0f172a" stroke="#334155" stroke-width="1.2" />
+          <circle cx="0" cy="0" r="6" fill="${themeCfg.pipBg}" stroke="${themeCfg.pipBorder}" stroke-width="1.2" />
           <circle class="pip-unlock-${idx}" cx="0" cy="0" r="5" fill="${tier.accent}" filter="url(#glow-soft)" />
         </g>
       `;
     }
     return `
       <g transform="translate(${cx}, 158)">
-        <circle cx="0" cy="0" r="5" fill="#0f172a" stroke="#334155" stroke-width="1.2" opacity="0.55" />
+        <circle cx="0" cy="0" r="5" fill="${themeCfg.pipBg}" stroke="${themeCfg.pipBorder}" stroke-width="1.2" opacity="0.55" />
       </g>
     `;
   }).join('');
@@ -383,10 +419,10 @@ export function generateDojutsuSvg(username, rank) {
       const x = 84 + idx * 168;
       return `
         <g>
-          <text x="${x}" y="268" text-anchor="middle" fill="#64748b" font-size="10" font-weight="700" letter-spacing="1.1" font-family="'Segoe UI', system-ui, -apple-system, sans-serif">
+          <text x="${x}" y="268" text-anchor="middle" fill="${themeCfg.labelColor}" font-size="10" font-weight="700" letter-spacing="1.1" font-family="'Segoe UI', system-ui, -apple-system, sans-serif">
             ${col.label}
           </text>
-          <text x="${x}" y="290" text-anchor="middle" fill="${idx === 4 ? currentTier.accent : '#e2e8f0'}" font-size="18" font-weight="800" font-family="'Segoe UI', system-ui, -apple-system, sans-serif">
+          <text x="${x}" y="290" text-anchor="middle" fill="${idx === 4 ? currentTier.accent : themeCfg.valueColor}" font-size="18" font-weight="800" font-family="'Segoe UI', system-ui, -apple-system, sans-serif">
             ${col.value}
           </text>
         </g>
@@ -397,12 +433,12 @@ export function generateDojutsuSvg(username, rank) {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 310" width="840" height="310" role="img" aria-label="Naruto Dojutsu Evolution for ${safeUser}: ${escapeXml(currentTier.name)}">
   <defs>
     <linearGradient id="card-bg" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#0b0f17" />
-      <stop offset="50%" stop-color="#0f172a" />
-      <stop offset="100%" stop-color="#090d16" />
+      <stop offset="0%" stop-color="${themeCfg.cardBgStops[0]}" />
+      <stop offset="50%" stop-color="${themeCfg.cardBgStops[1]}" />
+      <stop offset="100%" stop-color="${themeCfg.cardBgStops[2]}" />
     </linearGradient>
     <radialGradient id="ambient-eye" cx="50%" cy="50%" r="50%">
-      <stop offset="0%" stop-color="${currentTier.accent}" stop-opacity="0.22" />
+      <stop offset="0%" stop-color="${currentTier.accent}" stop-opacity="${themeCfg.ambientOpacity}" />
       <stop offset="100%" stop-color="${currentTier.accent}" stop-opacity="0" />
     </radialGradient>
     ${renderEyeDefs()}
@@ -414,7 +450,7 @@ export function generateDojutsuSvg(username, rank) {
   ]]></style>
 
   <!-- Card frame -->
-  <rect x="1" y="1" width="838" height="308" rx="18" fill="url(#card-bg)" stroke="#1e293b" stroke-width="1.5" />
+  <rect x="1" y="1" width="838" height="308" rx="18" fill="url(#card-bg)" stroke="${themeCfg.cardBorder}" stroke-width="1.5" />
   <circle cx="172" cy="118" r="115" fill="url(#ambient-eye)" />
   <circle cx="668" cy="118" r="115" fill="url(#ambient-eye)" />
 
@@ -423,7 +459,7 @@ export function generateDojutsuSvg(username, rank) {
   <path d="M 808,18 L 822,18 L 822,32" fill="none" stroke="${currentTier.accent}" stroke-width="2" stroke-opacity="0.6" stroke-linecap="round" />
 
   <!-- Top eyebrow -->
-  <text x="420" y="34" text-anchor="middle" fill="#64748b" font-size="10.5" font-weight="700" letter-spacing="2" font-family="'Segoe UI', system-ui, -apple-system, sans-serif">
+  <text x="420" y="34" text-anchor="middle" fill="${themeCfg.eyebrowColor}" font-size="10.5" font-weight="700" letter-spacing="2" font-family="'Segoe UI', system-ui, -apple-system, sans-serif">
     DOJUTSU EVOLUTION · @${safeUser.toUpperCase()}
   </text>
 
@@ -440,22 +476,22 @@ export function generateDojutsuSvg(username, rank) {
   ${pipsMarkup}
 
   <!-- Chakra XP Progress Bar -->
-  <text x="300" y="186" text-anchor="start" fill="#94a3b8" font-size="10.5" font-weight="700" letter-spacing="0.8" font-family="'Segoe UI', system-ui, -apple-system, sans-serif">
+  <text x="300" y="186" text-anchor="start" fill="${themeCfg.subtitleColor}" font-size="10.5" font-weight="700" letter-spacing="0.8" font-family="'Segoe UI', system-ui, -apple-system, sans-serif">
     ${progressLabel}
   </text>
   <text x="540" y="186" text-anchor="end" fill="${currentTier.accent}" font-size="10.5" font-weight="700" font-family="'Segoe UI', system-ui, -apple-system, sans-serif">
     ${progressPct}%
   </text>
-  <rect x="300" y="194" width="240" height="8" rx="4" fill="#1e293b" />
+  <rect x="300" y="194" width="240" height="8" rx="4" fill="${themeCfg.barTrack}" />
   <g transform="translate(300, 194)">
     <rect class="chakra-bar-fill" x="0" y="0" width="240" height="8" rx="4" fill="${currentTier.accent}" filter="url(#glow-soft)" />
   </g>
-  <text x="420" y="218" text-anchor="middle" fill="#94a3b8" font-size="11.5" font-weight="500" font-family="'Segoe UI', system-ui, -apple-system, sans-serif">
+  <text x="420" y="218" text-anchor="middle" fill="${themeCfg.subtitleColor}" font-size="11.5" font-weight="500" font-family="'Segoe UI', system-ui, -apple-system, sans-serif">
     ${escapeXml(nextHint)}
   </text>
 
   <!-- Bottom Stats Strip -->
-  <line x1="28" y1="240" x2="812" y2="240" stroke="#1e293b" stroke-width="1" />
+  <line x1="28" y1="240" x2="812" y2="240" stroke="${themeCfg.dividerColor}" stroke-width="1" />
   ${statsMarkup}
 </svg>
 `;
@@ -465,7 +501,7 @@ async function main() {
   const args = parseArgs(process.argv.slice(2));
   const stats = await fetchGitHubStats(args.username);
   const rank = resolveDojutsuRank(stats, args.previewTier);
-  const svg = generateDojutsuSvg(args.username, rank);
+  const svg = generateDojutsuSvg(args.username, rank, args.theme);
 
   const outPath = path.resolve(process.cwd(), args.output);
   fs.mkdirSync(path.dirname(outPath), { recursive: true });

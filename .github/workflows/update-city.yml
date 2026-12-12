@@ -26,12 +26,14 @@ jobs:
         with:
           node-version: '22'
 
-      - name: Generate Contribution City SVG
+      - name: Generate Contribution City SVGs (dark & light)
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: node scripts/generate-city.mjs --username "${{ github.repository_owner }}" --output "${{ runner.temp }}/contribution-city.svg"
+        run: |
+          node scripts/generate-city.mjs --username "${{ github.repository_owner }}" --theme dark --output "${{ runner.temp }}/contribution-city.svg"
+          node scripts/generate-city.mjs --username "${{ github.repository_owner }}" --theme light --output "${{ runner.temp }}/contribution-city-light.svg"
 
-      - name: Publish SVG to orphan output branch
+      - name: Publish SVGs to orphan output branch
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -47,10 +49,11 @@ jobs:
             git reset --hard origin/output
           fi
           cp "${{ runner.temp }}/contribution-city.svg" contribution-city.svg
+          cp "${{ runner.temp }}/contribution-city-light.svg" contribution-city-light.svg
           if [ -z "$(git status --porcelain)" ]; then
-            echo "No changes to contribution-city.svg"
+            echo "No changes to contribution-city SVGs"
             exit 0
           fi
-          git add contribution-city.svg
+          git add contribution-city.svg contribution-city-light.svg
           git commit -m "chore(city): update contribution city from live GitHub stats"
           git push origin output
