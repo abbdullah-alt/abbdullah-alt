@@ -1,0 +1,56 @@
+name: Update Contribution City
+
+on:
+  schedule:
+    - cron: '0 0 * * *'
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - 'scripts/generate-city.mjs'
+      - '.github/workflows/update-city.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  update-city:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Generate Contribution City SVG
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node scripts/generate-city.mjs --username "${{ github.repository_owner }}" --output "${{ runner.temp }}/contribution-city.svg"
+
+      - name: Publish SVG to orphan output branch
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          work_dir="${{ runner.temp }}/output-branch"
+          rm -rf "$work_dir"
+          mkdir -p "$work_dir"
+          cd "$work_dir"
+          git init -b output
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git remote add origin "https://x-access-token:${GITHUB_TOKEN}@github.com/${{ github.repository }}.git"
+          if git fetch origin output --depth=1 2>/dev/null; then
+            git reset --hard origin/output
+          fi
+          cp "${{ runner.temp }}/contribution-city.svg" contribution-city.svg
+          if [ -z "$(git status --porcelain)" ]; then
+            echo "No changes to contribution-city.svg"
+            exit 0
+          fi
+          git add contribution-city.svg
+          git commit -m "chore(city): update contribution city from live GitHub stats"
+          git push origin output
