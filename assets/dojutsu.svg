@@ -269,7 +269,7 @@
     }
     @keyframes bar-sweep {
       0% { transform: scaleX(0.02); }
-      100% { transform: scaleX(0.910); }
+      100% { transform: scaleX(0.980); }
     }
     .chakra-bar-fill {
       transform-origin: 0px 0px;
@@ -554,17 +554,17 @@
 
   <!-- Chakra XP Progress Bar -->
   <text x="300" y="186" text-anchor="start" fill="#94a3b8" font-size="10.5" font-weight="700" letter-spacing="0.8" font-family="'Segoe UI', system-ui, -apple-system, sans-serif">
-    CHAKRA XP: 230 / 240
+    CHAKRA XP: 238 / 240
   </text>
   <text x="540" y="186" text-anchor="end" fill="#b91c1c" font-size="10.5" font-weight="700" font-family="'Segoe UI', system-ui, -apple-system, sans-serif">
-    91%
+    98%
   </text>
   <rect x="300" y="194" width="240" height="8" rx="4" fill="#1e293b" />
   <g transform="translate(300, 194)">
     <rect class="chakra-bar-fill" x="0" y="0" width="240" height="8" rx="4" fill="#b91c1c" filter="url(#glow-soft)" />
   </g>
   <text x="420" y="218" text-anchor="middle" fill="#94a3b8" font-size="11.5" font-weight="500" font-family="'Segoe UI', system-ui, -apple-system, sans-serif">
-    10 XP to Mangekyō Sharingan
+    2 XP to Mangekyō Sharingan
   </text>
 
   <!-- Bottom Stats Strip -->
@@ -575,7 +575,7 @@
             CONTRIBUTIONS
           </text>
           <text x="84" y="290" text-anchor="middle" fill="#e2e8f0" font-size="18" font-weight="800" font-family="'Segoe UI', system-ui, -apple-system, sans-serif">
-            82
+            90
           </text>
         </g>
       
@@ -611,7 +611,7 @@
             CHAKRA XP
           </text>
           <text x="756" y="290" text-anchor="middle" fill="#b91c1c" font-size="18" font-weight="800" font-family="'Segoe UI', system-ui, -apple-system, sans-serif">
-            230
+            238
           </text>
         </g>
       
