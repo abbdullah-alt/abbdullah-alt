@@ -337,8 +337,9 @@ function renderBuilding(w, d, day, scaleMax) {
   }
 
   const ratio = Math.min(1, count / scaleMax);
-  const height = Math.round(16 + 96 * Math.pow(ratio, 0.72));
-  const tier = ratio > 0.8 ? 4 : ratio > 0.55 ? 3 : ratio > 0.25 ? 2 : 1;
+  const tier = count >= 18 ? 4 : count >= 10 ? 3 : count >= 4 ? 2 : 1;
+  const rawHeight = Math.round(16 + 96 * Math.pow(ratio, 0.72));
+  const height = tier === 4 ? Math.max(76, rawHeight) : rawHeight;
   const palette = TIER_PALETTES[tier];
 
   const parts = [
