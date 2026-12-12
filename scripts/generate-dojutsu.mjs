@@ -335,7 +335,7 @@ export function generateDojutsuSvg(username, rank) {
             ${escapeXml(tier.name)}
           </text>
           <text x="420" y="128" text-anchor="middle" fill="#94a3b8" font-size="12" font-weight="500" font-family="'Segoe UI', system-ui, -apple-system, sans-serif">
-            ${escapeXml(tier.kanji)} · ${escapeXml(tier.subtitle)}
+            ${escapeXml(tier.stage)} · ${escapeXml(tier.subtitle)}
           </text>
         </g>
       `;
