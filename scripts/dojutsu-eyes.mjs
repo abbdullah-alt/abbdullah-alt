@@ -35,10 +35,10 @@ export function renderEyeDefs() {
     </radialGradient>
 
     <radialGradient id="iris-mangekyo" cx="50%" cy="50%" r="50%">
-      <stop offset="0%" stop-color="#ef4444" />
-      <stop offset="42%" stop-color="#b91c1c" />
-      <stop offset="84%" stop-color="#5c0a0a" />
-      <stop offset="100%" stop-color="#1b0303" />
+      <stop offset="0%" stop-color="#c80000" />
+      <stop offset="58%" stop-color="#a80000" />
+      <stop offset="90%" stop-color="#780000" />
+      <stop offset="100%" stop-color="#4a0000" />
     </radialGradient>
 
     <radialGradient id="iris-rinnegan" cx="50%" cy="50%" r="50%">
@@ -187,14 +187,16 @@ function renderMangekyoBlades() {
     .map(
       (deg) => `
       <g transform="rotate(${deg})">
-        <path d="M 0,-5 C 13,-8 25,-19 30,-32 C 18,-17 11,-4 8,4 C 4,1 2,-2 0,-5 Z" fill="#09090b" />
-        <path d="M 0,-5 C -12,-14 -14,-28 -2,-35 C -6,-24 -2,-13 4,-7 Z" fill="#09090b" />
+        <path d="M -10.5,-0.9 C -11.5,-16 -5.5,-31.5 6.1,-34.7 C -1.5,-24.5 -1.0,-13.5 6.0,-8.6 L 0,0 Z" fill="#000000" />
       </g>
     `
     )
     .join('');
 
-  return blades;
+  return `
+    ${blades}
+    <circle cx="0" cy="0" r="10.6" fill="#000000" />
+  `;
 }
 
 /**
@@ -215,11 +217,10 @@ export function renderEyeArtwork(tierId) {
       return `
         <g>
           <circle class="idle-aura-breathe" cx="0" cy="0" r="39" fill="rgba(220,38,38,0.28)" filter="url(#glow-red)" />
-          <circle cx="0" cy="0" r="36" fill="url(#iris-mangekyo)" stroke="#180404" stroke-width="2" />
+          <circle cx="0" cy="0" r="36" fill="url(#iris-mangekyo)" stroke="#000000" stroke-width="2.8" />
           <g class="idle-mangekyo">
             ${renderMangekyoBlades()}
-            <circle cx="0" cy="0" r="7.5" fill="#09090b" />
-            <circle cx="0" cy="0" r="3.4" fill="#ef4444" />
+            <circle cx="0" cy="0" r="5.0" fill="#b30000" />
           </g>
         </g>
       `;
