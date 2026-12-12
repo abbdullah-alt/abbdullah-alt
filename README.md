@@ -64,6 +64,8 @@
 ## 🔗 Connect with Me
 <p align="center">
   <a href="https://github.com/abbdullah-alt" target="_blank"><img src="https://raw.githubusercontent.com/gauravghongde/social-icons/9d939e1c5b7ea4a24ac39c3e4631970c0aa1b920/SVG/Color/Github.svg" alt="GitHub" width="40" height="40" /></a>
+  &nbsp;&nbsp;
+  <a href="https://www.linkedin.com/in/abdullah-tariq-973b3a358" target="_blank"><img src="https://raw.githubusercontent.com/gauravghongde/social-icons/9d939e1c5b7ea4a24ac39c3e4631970c0aa1b920/SVG/Color/LinkedIN.svg" alt="LinkedIn" width="40" height="40" /></a>
 </p>
 
 <p align="center"><sub>Abdullah Tariq</sub></p>
