@@ -2,6 +2,10 @@
 
 <img src="https://i.pinimg.com/originals/42/b4/22/42b4229a9ec3145edaa895b2415dd720.gif" alt="Banner" width="100%" />
 
+<p align="center">
+  <img src="https://readme-typing-svg.demolab.com/?font=Fira+Code&weight=600&size=18&duration=3000&pause=1000&color=38BDF8&center=true&vCenter=true&width=640&lines=Full-Stack+%26+Frontend+Developer;Building+AI-Powered+Web+Tools;Next.js+%E2%80%A2+FastAPI+%E2%80%A2+C%2B%2B+Software" alt="Typing SVG" />
+</p>
+
 ## 📌 About Me
 - 💡 <em>Full-stack &amp; frontend developer building AI-powered web tools, Next.js &amp; FastAPI apps, and C++ software.</em>
 
@@ -67,3 +71,5 @@
 </p>
 
 <p align="center"><sub>Abdullah Tariq</sub></p>
+
+<img src="https://capsule-render.vercel.app/api?type=waving&color=0:0ea5e9,100:10b981&height=80&section=footer" width="100%" alt="Footer Wave" />

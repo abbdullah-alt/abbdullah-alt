@@ -285,8 +285,18 @@ function renderFaceWindows(p00, p10, p11, p01, height, dateKey, faceId, palette)
       const q11 = bilerp(p00, p10, p11, p01, u1, v1);
       const q01 = bilerp(p00, p10, p11, p01, u0, v1);
 
+      const flickerMod = seed % 12;
+      const flickerCls =
+        flickerMod === 0
+          ? ' class="win-f1"'
+          : flickerMod === 4
+          ? ' class="win-f2"'
+          : flickerMod === 8
+          ? ' class="win-f3"'
+          : '';
+
       out.push(
-        `<polygon points="${pts([q00, q10, q11, q01])}" fill="${color}" fill-opacity="${opacity}" />`
+        `<polygon${flickerCls} points="${pts([q00, q10, q11, q01])}" fill="${color}" fill-opacity="${opacity}" />`
       );
     }
   }
@@ -362,11 +372,15 @@ function renderBuilding(w, d, day, scaleMax) {
       `<line x1="${fmt(spireBase[0])}" y1="${fmt(spireBase[1])}" x2="${fmt(spireTip[0])}" y2="${fmt(spireTip[1])}" stroke="#a7f3d0" stroke-width="1.3" stroke-linecap="round" />`
     );
     parts.push(
+      `<circle class="beacon-ring" cx="${fmt(spireTip[0])}" cy="${fmt(spireTip[1])}" r="4.5" fill="none" stroke="#fbbf24" stroke-width="1" />`
+    );
+    parts.push(
       `<circle class="beacon" cx="${fmt(spireTip[0])}" cy="${fmt(spireTip[1])}" r="2.2" fill="#fbbf24" />`
     );
   }
 
-  return `<g><title>${escapeXml(`${day.date}: ${count} contribution${count === 1 ? '' : 's'}`)}</title>${parts.join('')}</g>`;
+  const delay = (w * 0.025 + d * 0.04).toFixed(2);
+  return `<g class="bldg" style="animation-delay: ${delay}s"><title>${escapeXml(`${day.date}: ${count} contribution${count === 1 ? '' : 's'}`)}</title>${parts.join('')}</g>`;
 }
 
 function renderIslandPlatform(numWeeks) {
@@ -449,7 +463,28 @@ function renderBackdropStars() {
     </g>
   `;
 
-  return `${stars}${moon}`;
+  // Drifting night clouds & shooting star
+  const clouds = `
+    <g class="cloud-a" fill="#1e293b" fill-opacity="0.45">
+      <ellipse cx="195" cy="54" rx="28" ry="8" />
+      <ellipse cx="212" cy="50" rx="18" ry="7" />
+      <ellipse cx="180" cy="52" rx="16" ry="6" />
+    </g>
+    <g class="cloud-b" fill="#1e293b" fill-opacity="0.38">
+      <ellipse cx="565" cy="46" rx="32" ry="8.5" />
+      <ellipse cx="585" cy="42" rx="20" ry="7" />
+      <ellipse cx="548" cy="44" rx="17" ry="6" />
+    </g>
+  `;
+
+  const shootingStar = `
+    <g class="shooting-star">
+      <line x1="250" y1="32" x2="282" y2="42" stroke="#bae6fd" stroke-width="1.4" stroke-linecap="round" />
+      <circle cx="282" cy="42" r="1.6" fill="#f8fafc" />
+    </g>
+  `;
+
+  return `${stars}${clouds}${shootingStar}${moon}`;
 }
 
 function renderLegend() {
@@ -524,6 +559,24 @@ export function generateCitySvg(username, calendar, stats) {
   </defs>
 
   <style><![CDATA[
+    @keyframes bldg-rise {
+      0% { opacity: 0; transform: translateY(16px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes win-flicker {
+      0%, 100% { fill-opacity: 0.9; }
+      50% { fill-opacity: 0.32; }
+    }
+    @keyframes cloud-drift {
+      0%, 100% { transform: translateX(-20px); }
+      50% { transform: translateX(24px); }
+    }
+    @keyframes shoot {
+      0%, 82% { opacity: 0; transform: translate(0, 0); }
+      86% { opacity: 0.95; }
+      95% { opacity: 0; transform: translate(110px, 34px); }
+      100% { opacity: 0; transform: translate(110px, 34px); }
+    }
     @keyframes twinkle {
       0%, 100% { opacity: 0.28; }
       50% { opacity: 0.92; }
@@ -532,10 +585,22 @@ export function generateCitySvg(username, calendar, stats) {
       0%, 100% { opacity: 0.35; }
       50% { opacity: 1; }
     }
+    @keyframes beacon-ring-pulse {
+      0% { opacity: 0.85; transform: scale(0.5); }
+      100% { opacity: 0; transform: scale(1.7); }
+    }
+    .bldg { animation: bldg-rise 0.65s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .win-f1 { animation: win-flicker 4.2s ease-in-out infinite; }
+    .win-f2 { animation: win-flicker 5.7s ease-in-out 0.9s infinite; }
+    .win-f3 { animation: win-flicker 7.1s ease-in-out 1.8s infinite; }
+    .cloud-a { animation: cloud-drift 18s ease-in-out infinite; }
+    .cloud-b { animation: cloud-drift 26s ease-in-out 3s infinite reverse; }
+    .shooting-star { animation: shoot 7.5s linear infinite; }
     .star-a { animation: twinkle 3.6s ease-in-out infinite; }
     .star-b { animation: twinkle 4.8s ease-in-out 1.1s infinite; }
     .star-c { animation: twinkle 5.4s ease-in-out 2.2s infinite; }
     .beacon { animation: beacon-pulse 1.8s ease-in-out infinite; }
+    .beacon-ring { transform-box: fill-box; transform-origin: center; animation: beacon-ring-pulse 1.8s ease-out infinite; }
   ]]></style>
 
   <!-- Card Frame -->
