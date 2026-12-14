@@ -39,10 +39,10 @@
     </radialGradient>
 
     <radialGradient id="iris-sage" cx="50%" cy="50%" r="50%">
-      <stop offset="0%" stop-color="#fef9c3" />
-      <stop offset="42%" stop-color="#facc15" />
-      <stop offset="84%" stop-color="#ea580c" />
-      <stop offset="100%" stop-color="#7c2d12" />
+      <stop offset="0%" stop-color="#fef3a0" />
+      <stop offset="42%" stop-color="#fde068" />
+      <stop offset="74%" stop-color="#fbbf49" />
+      <stop offset="100%" stop-color="#f58a24" />
     </radialGradient>
 
     <radialGradient id="iris-rinne-sharingan" cx="50%" cy="50%" r="50%">
@@ -671,7 +671,7 @@
 
   <!-- Chakra XP Progress Bar -->
   <text x="300" y="186" text-anchor="start" fill="#94a3b8" font-size="10.5" font-weight="700" letter-spacing="0.8" font-family="'Segoe UI', system-ui, -apple-system, sans-serif">
-    CHAKRA XP: 333 / 420
+    CHAKRA XP: 334 / 420
   </text>
   <text x="540" y="186" text-anchor="end" fill="#dc2626" font-size="10.5" font-weight="700" font-family="'Segoe UI', system-ui, -apple-system, sans-serif">
     52%
@@ -681,7 +681,7 @@
     <rect class="chakra-bar-fill" x="0" y="0" width="240" height="8" rx="4" fill="#dc2626" filter="url(#glow-soft)" />
   </g>
   <text x="420" y="218" text-anchor="middle" fill="#94a3b8" font-size="11.5" font-weight="500" font-family="'Segoe UI', system-ui, -apple-system, sans-serif">
-    87 XP to Eternal Mangekyō Sharingan
+    86 XP to Eternal Mangekyō Sharingan
   </text>
 
   <!-- Bottom Stats Strip -->
@@ -692,7 +692,7 @@
             CONTRIBUTIONS
           </text>
           <text x="84" y="290" text-anchor="middle" fill="#e2e8f0" font-size="18" font-weight="800" font-family="'Segoe UI', system-ui, -apple-system, sans-serif">
-            146
+            147
           </text>
         </g>
       
@@ -728,7 +728,7 @@
             CHAKRA XP
           </text>
           <text x="756" y="290" text-anchor="middle" fill="#dc2626" font-size="18" font-weight="800" font-family="'Segoe UI', system-ui, -apple-system, sans-serif">
-            333
+            334
           </text>
         </g>
       
