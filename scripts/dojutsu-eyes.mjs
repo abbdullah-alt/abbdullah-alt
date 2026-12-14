@@ -49,10 +49,10 @@ export function renderEyeDefs() {
     </radialGradient>
 
     <radialGradient id="iris-sage" cx="50%" cy="50%" r="50%">
-      <stop offset="0%" stop-color="#fef9c3" />
-      <stop offset="42%" stop-color="#facc15" />
-      <stop offset="84%" stop-color="#ea580c" />
-      <stop offset="100%" stop-color="#7c2d12" />
+      <stop offset="0%" stop-color="#fef3a0" />
+      <stop offset="42%" stop-color="#fde068" />
+      <stop offset="74%" stop-color="#fbbf49" />
+      <stop offset="100%" stop-color="#f58a24" />
     </radialGradient>
 
     <radialGradient id="iris-rinne-sharingan" cx="50%" cy="50%" r="50%">
@@ -279,12 +279,10 @@ export function renderEyeArtwork(tierId) {
       return `
         <g>
           <circle class="idle-sage-glow" cx="0" cy="0" r="41" fill="rgba(250,204,21,0.34)" filter="url(#glow-gold)" />
-          <circle cx="0" cy="0" r="36" fill="url(#iris-sage)" stroke="#78350f" stroke-width="2" />
-          <circle cx="0" cy="0" r="24" fill="none" stroke="#fef08a" stroke-width="1.1" opacity="0.48" />
+          <circle cx="0" cy="0" r="36" fill="url(#iris-sage)" stroke="#000000" stroke-width="2.6" />
           <g class="idle-sage-cross">
-            <rect x="-26" y="-4.5" width="52" height="9" rx="4.5" fill="#09090b" />
-            <path d="M 0,-29 Q 7.5,0 0,29 Q -7.5,0 0,-29 Z" fill="#09090b" />
-            <circle cx="0" cy="0" r="2.2" fill="#fde047" opacity="0.65" />
+            <rect x="-18" y="-5.6" width="36" height="11.2" rx="5.6" fill="#000000" />
+            <path d="M 0,-25.5 Q 3.2,-10 3.2,0 Q 3.2,10 0,25.5 Q -3.2,10 -3.2,0 Q -3.2,-10 0,-25.5 Z" fill="#000000" />
           </g>
         </g>
       `;
