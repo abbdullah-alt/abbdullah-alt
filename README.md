@@ -27,14 +27,6 @@
   </picture>
 </p>
 
-## 🏙️ Contribution City
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/abbdullah-alt/abbdullah-alt/output/contribution-city-light.svg" />
-    <img src="https://raw.githubusercontent.com/abbdullah-alt/abbdullah-alt/output/contribution-city.svg" alt="Abdullah Tariq's Contribution City" width="100%" />
-  </picture>
-</p>
-
 ## 🛠️ Languages & Tools
 
 > ## Programming Languages
