@@ -571,11 +571,17 @@ function renderSkyBackdrop(theme) {
     return `${clouds}${sun}`;
   }
   const starCoords = [
+    [52, 42, 1.0, 'star-b'],
     [68, 56, 1.1, 'star-a'],
+    [118, 84, 0.9, 'star-c'],
     [142, 42, 0.9, 'star-b'],
+    [188, 36, 1.1, 'star-a'],
     [224, 68, 1.2, 'star-a'],
+    [282, 54, 0.8, 'star-c'],
     [315, 48, 0.8, 'star-c'],
+    [376, 38, 1.1, 'star-a'],
     [412, 62, 1.0, 'star-b'],
+    [474, 46, 0.9, 'star-c'],
     [520, 44, 1.2, 'star-a'],
     [618, 66, 0.9, 'star-c'],
     [712, 49, 1.1, 'star-b'],
@@ -598,14 +604,25 @@ function renderSkyBackdrop(theme) {
     </g>
   `;
 
-  const shootingStar = `
-    <g class="shooting-star">
-      <line x1="250" y1="32" x2="282" y2="42" stroke="#bae6fd" stroke-width="1.4" stroke-linecap="round" />
-      <circle cx="282" cy="42" r="1.6" fill="#f8fafc" />
-    </g>
-  `;
+  const meteors = [
+    { cls: 'shoot-1', x1: 120, y1: 28, x2: 158, y2: 40, r: 1.7 },
+    { cls: 'shoot-2', x1: 340, y1: 24, x2: 382, y2: 37, r: 1.8 },
+    { cls: 'shoot-3', x1: 560, y1: 32, x2: 594, y2: 43, r: 1.5 },
+    { cls: 'shoot-4', x1: 220, y1: 52, x2: 256, y2: 65, r: 1.6 },
+    { cls: 'shoot-5', x1: 690, y1: 26, x2: 728, y2: 39, r: 1.7 },
+  ];
 
-  return `${stars}${clouds}${shootingStar}${moon}`;
+  const shootingStars = meteors
+    .map(
+      (m) => `
+      <g class="${m.cls}">
+        <line x1="${m.x1}" y1="${m.y1}" x2="${m.x2}" y2="${m.y2}" stroke="url(#meteor-tail)" stroke-width="1.6" stroke-linecap="round" />
+        <circle cx="${m.x2}" cy="${m.y2}" r="${m.r}" fill="#f8fafc" />
+      </g>`
+    )
+    .join('');
+
+  return `${stars}${clouds}${shootingStars}${moon}`;
 }
 
 function renderLegend(themeCfg) {
@@ -681,6 +698,11 @@ export function generateCitySvg(username, calendar, stats, theme = 'dark') {
     <clipPath id="card-clip">
       <rect x="2" y="2" width="${CANVAS_WIDTH - 4}" height="${CANVAS_HEIGHT - 4}" rx="17" />
     </clipPath>
+    <linearGradient id="meteor-tail" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#bae6fd" stop-opacity="0" />
+      <stop offset="70%" stop-color="#7dd3fc" stop-opacity="0.7" />
+      <stop offset="100%" stop-color="#f8fafc" stop-opacity="1" />
+    </linearGradient>
   </defs>
 
   <style><![CDATA[
@@ -700,11 +722,23 @@ export function generateCitySvg(username, calendar, stats, theme = 'dark') {
       0%, 100% { opacity: 0.22; }
       50% { opacity: 0.45; }
     }
-    @keyframes shoot {
+    @keyframes shoot-fast {
+      0%, 80% { opacity: 0; transform: translate(0, 0); }
+      84% { opacity: 0.95; }
+      94% { opacity: 0; transform: translate(115px, 36px); }
+      100% { opacity: 0; transform: translate(115px, 36px); }
+    }
+    @keyframes shoot-long {
+      0%, 76% { opacity: 0; transform: translate(0, 0); }
+      81% { opacity: 0.95; }
+      93% { opacity: 0; transform: translate(150px, 46px); }
+      100% { opacity: 0; transform: translate(150px, 46px); }
+    }
+    @keyframes shoot-steep {
       0%, 82% { opacity: 0; transform: translate(0, 0); }
-      86% { opacity: 0.95; }
-      95% { opacity: 0; transform: translate(110px, 34px); }
-      100% { opacity: 0; transform: translate(110px, 34px); }
+      86% { opacity: 0.92; }
+      96% { opacity: 0; transform: translate(96px, 42px); }
+      100% { opacity: 0; transform: translate(96px, 42px); }
     }
     @keyframes twinkle {
       0%, 100% { opacity: 0.28; }
@@ -728,7 +762,11 @@ export function generateCitySvg(username, calendar, stats, theme = 'dark') {
     .cloud-4 { animation: cloud-glide 42s linear -15s infinite; }
     .cloud-5 { animation: cloud-glide 54s linear -33s infinite; }
     .celestial-pulse { animation: celestial-pulse 4.5s ease-in-out infinite; }
-    .shooting-star { animation: shoot 7.5s linear infinite; }
+    .shoot-1 { animation: shoot-fast 6.2s linear 0.4s infinite; }
+    .shoot-2 { animation: shoot-long 8.5s linear 2.7s infinite; }
+    .shoot-3 { animation: shoot-steep 10.4s linear 5.1s infinite; }
+    .shoot-4 { animation: shoot-fast 7.8s linear 1.6s infinite; }
+    .shoot-5 { animation: shoot-long 12.1s linear 7.3s infinite; }
     .star-a { animation: twinkle 3.6s ease-in-out infinite; }
     .star-b { animation: twinkle 4.8s ease-in-out 1.1s infinite; }
     .star-c { animation: twinkle 5.4s ease-in-out 2.2s infinite; }
