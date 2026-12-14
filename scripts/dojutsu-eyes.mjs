@@ -226,30 +226,34 @@ export function renderEyeArtwork(tierId) {
       `;
 
     case 'ems': {
-      const innerSpokes = [0, 120, 240]
+      const ovalPath =
+        'M 0,-34.8 Q 12.6,-15 12.6,0 Q 12.6,15 0,34.8 Q -12.6,15 -12.6,0 Q -12.6,-15 0,-34.8 Z';
+      const starFills = [0, 60, 120]
+        .map((deg) => `<path d="${ovalPath}" transform="rotate(${deg})" fill="url(#iris-mangekyo)" />`)
+        .join('');
+      const starStrokes = [0, 60, 120]
         .map(
-          (deg) => `
-          <g transform="rotate(${deg})">
-            <rect x="-3.4" y="-23" width="6.8" height="46" rx="3.4" fill="#09090b" />
-            <path d="M -5,-20 L 0,-29 L 5,-20 Z" fill="#09090b" />
-          </g>
-        `
+          (deg) =>
+            `<path d="${ovalPath}" transform="rotate(${deg})" fill="none" stroke="#000000" stroke-width="1.6" />`
+        )
+        .join('');
+      const innerBlades = [60, 180, 300]
+        .map(
+          (deg) =>
+            `<path d="M -5.4,0 Q -4.6,-14 0,-26.5 Q 4.6,-14 5.4,0 Z" transform="rotate(${deg})" fill="#000000" />`
         )
         .join('');
 
       return `
         <g>
           <circle class="idle-aura-breathe" cx="0" cy="0" r="40" fill="rgba(244,63,94,0.30)" filter="url(#glow-red)" />
-          <circle cx="0" cy="0" r="36" fill="url(#iris-mangekyo)" stroke="#180404" stroke-width="2" />
+          <circle cx="0" cy="0" r="36" fill="#000000" />
           <g class="idle-ems-outer">
-            ${renderMangekyoBlades()}
+            ${starFills}
+            ${starStrokes}
+            ${innerBlades}
+            <circle cx="0" cy="0" r="5.4" fill="#a80000" stroke="#000000" stroke-width="0.9" />
           </g>
-          <g class="idle-ems-inner">
-            ${innerSpokes}
-            <circle cx="0" cy="0" r="9.5" fill="none" stroke="#f43f5e" stroke-width="1.6" opacity="0.85" />
-          </g>
-          <circle cx="0" cy="0" r="6" fill="#09090b" />
-          <circle cx="0" cy="0" r="3.2" fill="#fb7185" />
         </g>
       `;
     }
