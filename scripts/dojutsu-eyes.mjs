@@ -41,12 +41,11 @@ export function renderEyeDefs() {
       <stop offset="100%" stop-color="#4a0000" />
     </radialGradient>
 
-    <radialGradient id="iris-rinnegan" cx="50%" cy="50%" r="50%">
-      <stop offset="0%" stop-color="#f5f3ff" />
-      <stop offset="38%" stop-color="#c4b5fd" />
-      <stop offset="72%" stop-color="#8b5cf6" />
-      <stop offset="100%" stop-color="#4c1d95" />
-    </radialGradient>
+    <linearGradient id="iris-rinnegan" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#8b6f93" />
+      <stop offset="55%" stop-color="#9a87a3" />
+      <stop offset="100%" stop-color="#9699a3" />
+    </linearGradient>
 
     <radialGradient id="iris-sage" cx="50%" cy="50%" r="50%">
       <stop offset="0%" stop-color="#fef3a0" />
@@ -258,22 +257,33 @@ export function renderEyeArtwork(tierId) {
       `;
     }
 
-    case 'rinnegan':
+    case 'rinnegan': {
+      const ring1Tomoe = [0, 120, 240]
+        .map((deg) => renderTomoe(deg, 6.8, 0.46))
+        .join('');
+      const ring2Tomoe = [60, 180, 300]
+        .map((deg) => renderTomoe(deg, 12.6, 0.48))
+        .join('');
+
       return `
         <g>
           <circle class="idle-aura-breathe" cx="0" cy="0" r="40" fill="rgba(167,139,250,0.30)" filter="url(#glow-purple)" />
-          <circle cx="0" cy="0" r="36" fill="url(#iris-rinnegan)" stroke="#2e1065" stroke-width="1.8" />
+          <circle cx="0" cy="0" r="36" fill="url(#iris-rinnegan)" />
           <g class="idle-rinnegan-rings">
-            <circle cx="0" cy="0" r="8.5" fill="none" stroke="#1e1b4b" stroke-width="1.5" />
-            <circle cx="0" cy="0" r="15.5" fill="none" stroke="#1e1b4b" stroke-width="1.5" />
-            <circle cx="0" cy="0" r="22.5" fill="none" stroke="#1e1b4b" stroke-width="1.5" />
-            <circle cx="0" cy="0" r="29.5" fill="none" stroke="#1e1b4b" stroke-width="1.6" />
-            <circle cx="0" cy="0" r="35.2" fill="none" stroke="#1e1b4b" stroke-width="1.6" />
-            <circle cx="0" cy="0" r="3.2" fill="#1e1b4b" />
+            <circle cx="0" cy="0" r="6.8" fill="none" stroke="#000000" stroke-width="1.0" />
+            <circle cx="0" cy="0" r="12.6" fill="none" stroke="#000000" stroke-width="1.05" />
+            <circle cx="0" cy="0" r="18.2" fill="none" stroke="#000000" stroke-width="1.1" />
+            <circle cx="0" cy="0" r="23.8" fill="none" stroke="#000000" stroke-width="1.15" />
+            <circle cx="0" cy="0" r="29.4" fill="none" stroke="#000000" stroke-width="1.2" />
+            <circle cx="0" cy="0" r="34.2" fill="none" stroke="#000000" stroke-width="1.25" />
+            ${ring1Tomoe}
+            ${ring2Tomoe}
+            <circle cx="0" cy="0" r="2.2" fill="#000000" />
           </g>
           <circle class="idle-rinnegan-wave" cx="0" cy="0" r="30" fill="none" stroke="#ddd6fe" stroke-width="1.5" />
         </g>
       `;
+    }
 
     case 'six-paths-sage':
       return `
