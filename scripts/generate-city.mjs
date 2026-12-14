@@ -526,24 +526,46 @@ function renderMonthLabels(weeks, themeCfg) {
   return labels.join('');
 }
 
+function renderDriftingClouds(theme) {
+  const cloudSpecs =
+    theme === 'light'
+      ? [
+          { cls: 'cloud-1', y: 52, scale: 1.0, fill: '#ffffff', opacity: '0.86' },
+          { cls: 'cloud-2', y: 42, scale: 1.15, fill: '#ffffff', opacity: '0.78' },
+          { cls: 'cloud-3', y: 74, scale: 0.85, fill: '#ffffff', opacity: '0.72' },
+          { cls: 'cloud-4', y: 60, scale: 1.05, fill: '#ffffff', opacity: '0.82' },
+          { cls: 'cloud-5', y: 88, scale: 0.78, fill: '#ffffff', opacity: '0.68' },
+        ]
+      : [
+          { cls: 'cloud-1', y: 52, scale: 1.0, fill: '#1e293b', opacity: '0.48' },
+          { cls: 'cloud-2', y: 42, scale: 1.15, fill: '#334155', opacity: '0.38' },
+          { cls: 'cloud-3', y: 76, scale: 0.85, fill: '#1e293b', opacity: '0.42' },
+          { cls: 'cloud-4', y: 60, scale: 1.05, fill: '#334155', opacity: '0.34' },
+          { cls: 'cloud-5', y: 90, scale: 0.78, fill: '#1e293b', opacity: '0.32' },
+        ];
+
+  return cloudSpecs
+    .map(
+      (c) => `
+      <g class="${c.cls}">
+        <g transform="translate(0, ${c.y}) scale(${c.scale})" fill="${c.fill}" fill-opacity="${c.opacity}">
+          <ellipse cx="0" cy="0" rx="30" ry="8.5" />
+          <ellipse cx="18" cy="-4" rx="20" ry="7.5" />
+          <ellipse cx="-16" cy="-2" rx="18" ry="6.5" />
+        </g>
+      </g>`
+    )
+    .join('');
+}
+
 function renderSkyBackdrop(theme) {
+  const clouds = renderDriftingClouds(theme);
+
   if (theme === 'light') {
     const sun = `
       <g transform="translate(838, 62)">
-        <circle cx="0" cy="0" r="20" fill="#fde047" fill-opacity="0.28" />
+        <circle class="celestial-pulse" cx="0" cy="0" r="22" fill="#fde047" />
         <circle cx="0" cy="0" r="12" fill="#facc15" />
-      </g>
-    `;
-    const clouds = `
-      <g class="cloud-a" fill="#ffffff" fill-opacity="0.82">
-        <ellipse cx="195" cy="54" rx="30" ry="9" />
-        <ellipse cx="212" cy="50" rx="20" ry="8" />
-        <ellipse cx="180" cy="52" rx="18" ry="7" />
-      </g>
-      <g class="cloud-b" fill="#ffffff" fill-opacity="0.76">
-        <ellipse cx="565" cy="46" rx="34" ry="9.5" />
-        <ellipse cx="585" cy="42" rx="22" ry="8" />
-        <ellipse cx="548" cy="44" rx="19" ry="7" />
       </g>
     `;
     return `${clouds}${sun}`;
@@ -571,22 +593,8 @@ function renderSkyBackdrop(theme) {
   // Crescent moon in upper right sky
   const moon = `
     <g transform="translate(838, 62)">
-      <circle cx="0" cy="0" r="14" fill="#fde68a" fill-opacity="0.14" />
+      <circle class="celestial-pulse" cx="0" cy="0" r="16" fill="#fde68a" />
       <path d="M 3,-9 A 9.5,9.5 0 1,0 10,6 A 7.5,7.5 0 1,1 3,-9 Z" fill="#fef08a" fill-opacity="0.88" />
-    </g>
-  `;
-
-  // Drifting night clouds & shooting star
-  const clouds = `
-    <g class="cloud-a" fill="#1e293b" fill-opacity="0.45">
-      <ellipse cx="195" cy="54" rx="28" ry="8" />
-      <ellipse cx="212" cy="50" rx="18" ry="7" />
-      <ellipse cx="180" cy="52" rx="16" ry="6" />
-    </g>
-    <g class="cloud-b" fill="#1e293b" fill-opacity="0.38">
-      <ellipse cx="565" cy="46" rx="32" ry="8.5" />
-      <ellipse cx="585" cy="42" rx="20" ry="7" />
-      <ellipse cx="548" cy="44" rx="17" ry="6" />
     </g>
   `;
 
@@ -670,6 +678,9 @@ export function generateCitySvg(username, calendar, stats, theme = 'dark') {
       <stop offset="60%" stop-color="${themeCfg.horizonStops[1]}" stop-opacity="${themeCfg.horizonOpacities[1]}" />
       <stop offset="100%" stop-color="${themeCfg.horizonStops[2]}" stop-opacity="${themeCfg.horizonOpacities[2]}" />
     </radialGradient>
+    <clipPath id="card-clip">
+      <rect x="2" y="2" width="${CANVAS_WIDTH - 4}" height="${CANVAS_HEIGHT - 4}" rx="17" />
+    </clipPath>
   </defs>
 
   <style><![CDATA[
@@ -681,9 +692,13 @@ export function generateCitySvg(username, calendar, stats, theme = 'dark') {
       0%, 100% { fill-opacity: 0.9; }
       50% { fill-opacity: 0.32; }
     }
-    @keyframes cloud-drift {
-      0%, 100% { transform: translateX(-20px); }
-      50% { transform: translateX(24px); }
+    @keyframes cloud-glide {
+      from { transform: translateX(-110px); }
+      to { transform: translateX(1030px); }
+    }
+    @keyframes celestial-pulse {
+      0%, 100% { opacity: 0.22; }
+      50% { opacity: 0.45; }
     }
     @keyframes shoot {
       0%, 82% { opacity: 0; transform: translate(0, 0); }
@@ -707,8 +722,12 @@ export function generateCitySvg(username, calendar, stats, theme = 'dark') {
     .win-f1 { animation: win-flicker 4.2s ease-in-out infinite; }
     .win-f2 { animation: win-flicker 5.7s ease-in-out 0.9s infinite; }
     .win-f3 { animation: win-flicker 7.1s ease-in-out 1.8s infinite; }
-    .cloud-a { animation: cloud-drift 18s ease-in-out infinite; }
-    .cloud-b { animation: cloud-drift 26s ease-in-out 3s infinite reverse; }
+    .cloud-1 { animation: cloud-glide 36s linear -6s infinite; }
+    .cloud-2 { animation: cloud-glide 48s linear -24s infinite; }
+    .cloud-3 { animation: cloud-glide 62s linear -41s infinite; }
+    .cloud-4 { animation: cloud-glide 42s linear -15s infinite; }
+    .cloud-5 { animation: cloud-glide 54s linear -33s infinite; }
+    .celestial-pulse { animation: celestial-pulse 4.5s ease-in-out infinite; }
     .shooting-star { animation: shoot 7.5s linear infinite; }
     .star-a { animation: twinkle 3.6s ease-in-out infinite; }
     .star-b { animation: twinkle 4.8s ease-in-out 1.1s infinite; }
@@ -726,7 +745,7 @@ export function generateCitySvg(username, calendar, stats, theme = 'dark') {
   <path d="M 888,18 L 902,18 L 902,32" fill="none" stroke="${themeCfg.statsAccent}" stroke-width="2" stroke-opacity="0.6" stroke-linecap="round" />
 
   <!-- Sky & Header -->
-  ${renderSkyBackdrop(theme)}
+  <g clip-path="url(#card-clip)">${renderSkyBackdrop(theme)}</g>
   <text x="36" y="30" text-anchor="start" fill="${themeCfg.headerText}" font-size="10.5" font-weight="700" letter-spacing="1.8" font-family="'Segoe UI', system-ui, -apple-system, sans-serif">
     CONTRIBUTION CITY · @${safeUser.toUpperCase()}
   </text>
