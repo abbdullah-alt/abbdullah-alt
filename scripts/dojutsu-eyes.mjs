@@ -55,10 +55,10 @@ export function renderEyeDefs() {
     </radialGradient>
 
     <radialGradient id="iris-rinne-sharingan" cx="50%" cy="50%" r="50%">
-      <stop offset="0%" stop-color="#fda4af" />
-      <stop offset="38%" stop-color="#e11d48" />
-      <stop offset="78%" stop-color="#881337" />
-      <stop offset="100%" stop-color="#310615" />
+      <stop offset="0%" stop-color="#660000" />
+      <stop offset="24%" stop-color="#c80000" />
+      <stop offset="72%" stop-color="#b40000" />
+      <stop offset="100%" stop-color="#880000" />
     </radialGradient>
 
     <filter id="glow-red" x="-40%" y="-40%" width="180%" height="180%">
@@ -298,28 +298,31 @@ export function renderEyeArtwork(tierId) {
       `;
 
     case 'rinne-sharingan': {
-      const innerTomoe = [0, 120, 240]
-        .map((deg) => renderTomoe(deg, 19.5, 0.74))
+      const ring1Tomoe = [0, 120, 240]
+        .map((deg) => renderTomoe(deg, 12.2, 0.62))
         .join('');
-      const outerTomoe = [0, 60, 120, 180, 240, 300]
-        .map((deg) => renderTomoe(deg, 29, 0.72))
+      const ring2Tomoe = [60, 180, 300]
+        .map((deg) => renderTomoe(deg, 21.0, 0.64))
+        .join('');
+      const ring3Tomoe = [0, 120, 240]
+        .map((deg) => renderTomoe(deg, 29.6, 0.66))
         .join('');
 
       return `
         <g>
-          <circle class="idle-aura-breathe" cx="0" cy="0" r="41" fill="rgba(244,63,94,0.36)" filter="url(#glow-red)" />
-          <circle cx="0" cy="0" r="36" fill="url(#iris-rinne-sharingan)" stroke="#3b0716" stroke-width="2" />
-          <circle cx="0" cy="0" r="10.5" fill="none" stroke="#1f040b" stroke-width="1.4" />
-          <circle cx="0" cy="0" r="19.5" fill="none" stroke="#1f040b" stroke-width="1.4" />
-          <circle cx="0" cy="0" r="29" fill="none" stroke="#1f040b" stroke-width="1.5" />
-          <circle cx="0" cy="0" r="35.2" fill="none" stroke="#1f040b" stroke-width="1.5" />
+          <circle class="idle-aura-breathe" cx="0" cy="0" r="41" fill="rgba(220,38,38,0.34)" filter="url(#glow-red)" />
+          <circle cx="0" cy="0" r="36" fill="url(#iris-rinne-sharingan)" />
+          <circle cx="0" cy="0" r="12.2" fill="none" stroke="#000000" stroke-width="1.05" />
+          <circle cx="0" cy="0" r="21.0" fill="none" stroke="#000000" stroke-width="1.1" />
+          <circle cx="0" cy="0" r="29.6" fill="none" stroke="#000000" stroke-width="1.15" />
           <g class="idle-rs-inner">
-            ${innerTomoe}
+            ${ring1Tomoe}
+            ${ring3Tomoe}
           </g>
           <g class="idle-rs-outer">
-            ${outerTomoe}
+            ${ring2Tomoe}
           </g>
-          <circle cx="0" cy="0" r="5.6" fill="#09090b" />
+          <circle cx="0" cy="0" r="3.6" fill="#000000" />
         </g>
       `;
     }
