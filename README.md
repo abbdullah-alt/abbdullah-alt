@@ -12,14 +12,6 @@
 ## 📌 About Me
 - 💡 <em>Full-stack &amp; frontend developer building AI-powered web tools, Next.js &amp; FastAPI apps, and C++ software.</em>
 
-## 👁️ Dojutsu Evolution
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: light)" srcset="assets/dojutsu-light.svg" />
-    <img src="assets/dojutsu.svg" alt="Abdullah Tariq's Naruto Dojutsu Evolution" width="100%" />
-  </picture>
-</p>
-
 ## 📊 GitHub Stats & Trophies
 <p align="center">
   <picture>
