@@ -21,6 +21,7 @@ query($login: String!) {
       }
     }
     contributionsCollection {
+      contributionYears
       contributionCalendar {
         totalContributions
       }
@@ -29,9 +30,20 @@ query($login: String!) {
 }
 `;
 
-async function fetchStats(username) {
+const YEAR_CONTRIBUTIONS_QUERY = `
+query($login: String!, $from: DateTime!, $to: DateTime!) {
+  user(login: $login) {
+    contributionsCollection(from: $from, to: $to) {
+      contributionCalendar {
+        totalContributions
+      }
+    }
+  }
+}
+`;
+
+async function runGraphQL(query, variables) {
   const token = process.env.GITHUB_TOKEN || process.env.GH_TOKEN;
-  let data;
 
   if (token) {
     const res = await fetch('https://api.github.com/graphql', {
@@ -41,10 +53,7 @@ async function fetchStats(username) {
         'Content-Type': 'application/json',
         'User-Agent': 'abbdullah-alt-stats-generator',
       },
-      body: JSON.stringify({
-        query: GRAPHQL_QUERY,
-        variables: { login: username },
-      }),
+      body: JSON.stringify({ query, variables }),
     });
     if (!res.ok) {
       throw new Error(`GitHub GraphQL HTTP ${res.status}: ${await res.text()}`);
@@ -53,19 +62,23 @@ async function fetchStats(username) {
     if (json.errors?.length) {
       throw new Error(`GitHub GraphQL error: ${JSON.stringify(json.errors)}`);
     }
-    data = json.data;
-  } else {
-    const raw = execFileSync(
-      'gh',
-      ['api', 'graphql', '-f', `query=${GRAPHQL_QUERY}`, '-F', `login=${username}`],
-      { encoding: 'utf8' }
-    );
-    const json = JSON.parse(raw);
-    if (json.errors?.length) {
-      throw new Error(`gh api graphql error: ${JSON.stringify(json.errors)}`);
-    }
-    data = json.data;
+    return json.data;
   }
+
+  const args = ['api', 'graphql', '-f', `query=${query}`];
+  for (const [key, val] of Object.entries(variables)) {
+    args.push('-F', `${key}=${val}`);
+  }
+  const raw = execFileSync('gh', args, { encoding: 'utf8' });
+  const json = JSON.parse(raw);
+  if (json.errors?.length) {
+    throw new Error(`gh api graphql error: ${JSON.stringify(json.errors)}`);
+  }
+  return json.data;
+}
+
+async function fetchStats(username) {
+  const data = await runGraphQL(GRAPHQL_QUERY, { login: username });
 
   const user = data?.user;
   if (!user) {
@@ -76,7 +89,27 @@ async function fetchStats(username) {
     (sum, repo) => sum + (repo?.stargazerCount || 0),
     0
   );
-  const contributions = user.contributionsCollection?.contributionCalendar?.totalContributions ?? 0;
+
+  const years = user.contributionsCollection?.contributionYears || [];
+  let contributions = 0;
+  if (years.length > 0) {
+    const nowIso = new Date().toISOString();
+    const currentYear = new Date().getUTCFullYear();
+    for (const year of years) {
+      const from = `${year}-01-01T00:00:00Z`;
+      const to = year === currentYear ? nowIso : `${year}-12-31T23:59:59Z`;
+      const yearData = await runGraphQL(YEAR_CONTRIBUTIONS_QUERY, {
+        login: username,
+        from,
+        to,
+      });
+      contributions +=
+        yearData?.user?.contributionsCollection?.contributionCalendar?.totalContributions ?? 0;
+    }
+  } else {
+    contributions = user.contributionsCollection?.contributionCalendar?.totalContributions ?? 0;
+  }
+
   const repos = user.repositories?.totalCount ?? 0;
   const followers = user.followers?.totalCount ?? 0;
 
