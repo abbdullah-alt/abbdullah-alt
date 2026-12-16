@@ -17,8 +17,8 @@
 ## 📊 GitHub Stats & Trophies
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: light)" srcset="https://streak-stats.demolab.com/?user=abbdullah-alt&theme=default&hide_border=true&cache_seconds=86400" />
-    <img src="https://streak-stats.demolab.com/?user=abbdullah-alt&theme=nightowl&hide_border=true&cache_seconds=86400" alt="abbdullah-alt's GitHub Streak" />
+    <source media="(prefers-color-scheme: light)" srcset="https://streak-stats.demolab.com/?user=abbdullah-alt&theme=default&hide_border=true&cache_seconds=21600" />
+    <img src="https://streak-stats.demolab.com/?user=abbdullah-alt&theme=nightowl&hide_border=true&cache_seconds=21600" alt="abbdullah-alt's GitHub Streak" />
   </picture>
 </p>
 
