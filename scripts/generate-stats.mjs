@@ -14,7 +14,7 @@ query($login: String!) {
     followers {
       totalCount
     }
-    repositories(first: 100, ownerAffiliations: OWNER, privacy: PUBLIC, isFork: false, orderBy: { field: STARGAZERS, direction: DESC }) {
+    repositories(first: 100, ownerAffiliations: OWNER, privacy: PUBLIC, orderBy: { field: STARGAZERS, direction: DESC }) {
       totalCount
       nodes {
         stargazerCount
