@@ -24,8 +24,8 @@
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: light)" srcset="https://www.gitskins.com/api/section/stats?username=abbdullah-alt&theme=github-dark&mode=light" />
-    <img src="https://www.gitskins.com/api/section/stats?username=abbdullah-alt&theme=github-dark&mode=dark" alt="Abdullah Tariq's GitHub Stats" />
+    <source media="(prefers-color-scheme: light)" srcset="./assets/stats-light.svg" />
+    <img src="./assets/stats-dark.svg" alt="Abdullah Tariq's GitHub Stats" />
   </picture>
 </p>
 
