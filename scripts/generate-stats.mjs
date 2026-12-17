@@ -36,6 +36,12 @@ query($login: String!, $from: DateTime!, $to: DateTime!) {
     contributionsCollection(from: $from, to: $to) {
       contributionCalendar {
         totalContributions
+        weeks {
+          contributionDays {
+            date
+            contributionCount
+          }
+        }
       }
     }
   }
@@ -77,6 +83,108 @@ async function runGraphQL(query, variables) {
   return json.data;
 }
 
+const SHORT_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+function parseIsoDate(dateStr) {
+  const [y, m, d] = dateStr.split('-').map(Number);
+  return { y, m, d, ms: Date.UTC(y, m - 1, d) };
+}
+
+function formatDateLabel(dateStr, includeYear) {
+  const { y, m, d } = parseIsoDate(dateStr);
+  const base = `${SHORT_MONTHS[m - 1]} ${d}`;
+  return includeYear ? `${base}, ${y}` : base;
+}
+
+function formatDateRange(startStr, endStr, currentYear) {
+  if (!startStr || !endStr) return 'No contributions yet';
+  const start = parseIsoDate(startStr);
+  const end = parseIsoDate(endStr);
+  const showYear = start.y !== currentYear || end.y !== currentYear;
+  if (startStr === endStr) {
+    return formatDateLabel(startStr, showYear);
+  }
+  return `${formatDateLabel(startStr, showYear)} - ${formatDateLabel(endStr, showYear)}`;
+}
+
+function computeStreakStats(dayMap, todayStr) {
+  const days = [...dayMap.entries()]
+    .filter(([date]) => date <= todayStr)
+    .sort(([a], [b]) => a.localeCompare(b));
+
+  const currentYear = parseIsoDate(todayStr).y;
+  let firstContribDate = null;
+  let longest = { count: 0, start: null, end: null };
+  let run = { count: 0, start: null, end: null };
+  let prevMs = null;
+
+  for (const [date, count] of days) {
+    const { ms } = parseIsoDate(date);
+    if (count > 0) {
+      if (!firstContribDate) firstContribDate = date;
+      const isConsecutive = prevMs !== null && ms - prevMs === 86400000;
+      if (isConsecutive && run.count > 0) {
+        run.count += 1;
+        run.end = date;
+      } else {
+        run = { count: 1, start: date, end: date };
+      }
+      if (run.count > longest.count || (run.count === longest.count && run.end > (longest.end || ''))) {
+        longest = { ...run };
+      }
+    } else {
+      run = { count: 0, start: null, end: null };
+    }
+    prevMs = ms;
+  }
+
+  // Current streak: active if today or yesterday has contributions
+  const todayMs = parseIsoDate(todayStr).ms;
+  const yesterdayMs = todayMs - 86400000;
+  let current = { count: 0, start: null, end: null };
+
+  let idx = days.length - 1;
+  while (idx >= 0 && days[idx][1] === 0) {
+    const dayMs = parseIsoDate(days[idx][0]).ms;
+    if (dayMs < yesterdayMs) break;
+    idx -= 1;
+  }
+
+  if (idx >= 0 && days[idx][1] > 0) {
+    const endMs = parseIsoDate(days[idx][0]).ms;
+    if (endMs >= yesterdayMs) {
+      const endDate = days[idx][0];
+      let startDate = endDate;
+      let count = 1;
+      let expectedMs = endMs - 86400000;
+      for (let i = idx - 1; i >= 0; i -= 1) {
+        const [d, c] = days[i];
+        const dMs = parseIsoDate(d).ms;
+        if (dMs === expectedMs && c > 0) {
+          count += 1;
+          startDate = d;
+          expectedMs -= 86400000;
+        } else {
+          break;
+        }
+      }
+      current = { count, start: startDate, end: endDate };
+    }
+  }
+
+  const totalRange = firstContribDate
+    ? `${formatDateLabel(firstContribDate, parseIsoDate(firstContribDate).y !== currentYear)} - Present`
+    : 'Present';
+
+  return {
+    totalRange,
+    currentStreak: current.count,
+    currentRange: current.count > 0 ? formatDateRange(current.start, current.end, currentYear) : 'No active streak',
+    longestStreak: longest.count,
+    longestRange: longest.count > 0 ? formatDateRange(longest.start, longest.end, currentYear) : 'No streak yet',
+  };
+}
+
 async function fetchStats(username) {
   const data = await runGraphQL(GRAPHQL_QUERY, { login: username });
 
@@ -91,10 +199,14 @@ async function fetchStats(username) {
   );
 
   const years = user.contributionsCollection?.contributionYears || [];
+  const now = new Date();
+  const nowIso = now.toISOString();
+  const todayStr = nowIso.slice(0, 10);
+  const currentYear = now.getUTCFullYear();
+  const dayMap = new Map();
   let contributions = 0;
+
   if (years.length > 0) {
-    const nowIso = new Date().toISOString();
-    const currentYear = new Date().getUTCFullYear();
     for (const year of years) {
       const from = `${year}-01-01T00:00:00Z`;
       const to = year === currentYear ? nowIso : `${year}-12-31T23:59:59Z`;
@@ -103,17 +215,25 @@ async function fetchStats(username) {
         from,
         to,
       });
-      contributions +=
-        yearData?.user?.contributionsCollection?.contributionCalendar?.totalContributions ?? 0;
+      const calendar = yearData?.user?.contributionsCollection?.contributionCalendar;
+      contributions += calendar?.totalContributions ?? 0;
+      for (const week of calendar?.weeks || []) {
+        for (const day of week?.contributionDays || []) {
+          if (day?.date && day.date.startsWith(`${year}-`)) {
+            dayMap.set(day.date, day.contributionCount ?? 0);
+          }
+        }
+      }
     }
   } else {
     contributions = user.contributionsCollection?.contributionCalendar?.totalContributions ?? 0;
   }
 
+  const streak = computeStreakStats(dayMap, todayStr);
   const repos = user.repositories?.totalCount ?? 0;
   const followers = user.followers?.totalCount ?? 0;
 
-  return { stars, contributions, repos, followers };
+  return { stars, contributions, repos, followers, streak };
 }
 
 function formatNumber(n) {
@@ -150,6 +270,16 @@ const THEMES = {
       repos: '#a371f7',
       followers: '#43d55c',
     },
+    streak: {
+      idPrefix: 'streak-dark',
+      divider: 'rgba(88,166,255,0.28)',
+      totalColor: '#2ad5ef',
+      currentColor: '#58a6ff',
+      longestColor: '#a371f7',
+      ringAccent: '#38bdf8',
+      flameColor: '#fb923c',
+      dateFill: '#8b949e',
+    },
   },
   light: {
     idPrefix: 'stats-light',
@@ -176,6 +306,16 @@ const THEMES = {
       contributions: '#0891b2',
       repos: '#8250df',
       followers: '#1a7f37',
+    },
+    streak: {
+      idPrefix: 'streak-light',
+      divider: 'rgba(9,105,218,0.20)',
+      totalColor: '#0891b2',
+      currentColor: '#0969da',
+      longestColor: '#8250df',
+      ringAccent: '#0284c7',
+      flameColor: '#ea580c',
+      dateFill: '#57606a',
     },
   },
 };
@@ -271,13 +411,99 @@ ${cardsMarkup}
 `;
 }
 
+function escapeXml(str) {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&apos;');
+}
+
+function renderStreakSvg(stats, mode) {
+  const t = THEMES[mode];
+  const s = t.streak;
+  const p = s.idPrefix;
+  const totalValue = formatNumber(stats.contributions);
+  const currentValue = formatNumber(stats.streak.currentStreak);
+  const longestValue = formatNumber(stats.streak.longestStreak);
+
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="196" viewBox="0 0 860 196" role="img" aria-label="${USERNAME} GitHub Streak (${mode})">
+  <defs>
+    <linearGradient id="${p}-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="${t.bgStops[0]}"/>
+      <stop offset="54%" stop-color="${t.bgStops[1]}"/>
+      <stop offset="100%" stop-color="${t.bgStops[2]}"/>
+    </linearGradient>
+    <radialGradient id="${p}-orb-0" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="${t.orb0.color}" stop-opacity="${t.orb0.o1}"/>
+      <stop offset="58%" stop-color="${t.orb0.color}" stop-opacity="${t.orb0.o2}"/>
+      <stop offset="100%" stop-color="${t.orb0.color}" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="${p}-orb-1" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="${t.orb2.color}" stop-opacity="${t.orb2.o1}"/>
+      <stop offset="58%" stop-color="${t.orb2.color}" stop-opacity="${t.orb2.o2}"/>
+      <stop offset="100%" stop-color="${t.orb2.color}" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="${p}-clip">
+      <rect width="860" height="196" rx="20"/>
+    </clipPath>
+  </defs>
+  <style>
+    #${p} .orb-a { animation: ${p}-float-a 10s ease-in-out infinite; }
+    #${p} .orb-b { animation: ${p}-float-b 12s ease-in-out infinite 1s; }
+    #${p} .streak-col { animation: ${p}-fade 620ms ease-out both; }
+    @keyframes ${p}-float-a { 0%,100% { transform: translate(0,0); opacity: .55; } 50% { transform: translate(20px,-14px); opacity: .80; } }
+    @keyframes ${p}-float-b { 0%,100% { transform: translate(0,0); opacity: .45; } 50% { transform: translate(-18px,12px); opacity: .70; } }
+    @keyframes ${p}-fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    @media (prefers-reduced-motion: reduce) {
+      #${p} * { animation: none !important; }
+    }
+  </style>
+  <g id="${p}" clip-path="url(#${p}-clip)">
+    <rect width="860" height="196" rx="20" fill="url(#${p}-bg)"/>
+    <ellipse class="orb-a" cx="160" cy="36" rx="210" ry="92" fill="url(#${p}-orb-0)"/>
+    <ellipse class="orb-b" cx="700" cy="166" rx="240" ry="88" fill="url(#${p}-orb-1)"/>
+    <rect x="26" y="20" width="808" height="156" rx="18" fill="${t.panelFill}" stroke="${t.panelStroke}" stroke-opacity="${t.panelStrokeOpacity}"/>
+    <line x1="295" y1="42" x2="295" y2="154" stroke="${s.divider}" stroke-width="1"/>
+    <line x1="565" y1="42" x2="565" y2="154" stroke="${s.divider}" stroke-width="1"/>
+
+    <g class="streak-col" style="animation-delay:0ms">
+      <text x="160" y="92" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="38" font-weight="900" letter-spacing="-0.8" fill="${s.totalColor}">${totalValue}</text>
+      <text x="160" y="122" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="13" font-weight="700" letter-spacing="0.4" fill="${t.titleFill}">Total Contributions</text>
+      <text x="160" y="144" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="12" font-weight="500" fill="${s.dateFill}">${escapeXml(stats.streak.totalRange)}</text>
+    </g>
+
+    <g class="streak-col" style="animation-delay:110ms">
+      <circle cx="430" cy="76" r="38" fill="none" stroke="${s.ringAccent}" stroke-width="4" stroke-opacity="0.85"/>
+      <path d="M430 30c-3 5-7 8-7 13a7 7 0 0 0 14 0c0-5-4-8-7-13zm0 17a3 3 0 0 1-3-3c0-2 2-3.5 3-5.5 1 2 3 3.5 3 5.5a3 3 0 0 1-3 3z" fill="${s.flameColor}"/>
+      <text x="430" y="88" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="34" font-weight="900" letter-spacing="-0.6" fill="${s.currentColor}">${currentValue}</text>
+      <text x="430" y="136" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="13" font-weight="700" letter-spacing="0.4" fill="${s.currentColor}">Current Streak</text>
+      <text x="430" y="156" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="12" font-weight="500" fill="${s.dateFill}">${escapeXml(stats.streak.currentRange)}</text>
+    </g>
+
+    <g class="streak-col" style="animation-delay:220ms">
+      <text x="700" y="92" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="38" font-weight="900" letter-spacing="-0.8" fill="${s.longestColor}">${longestValue}</text>
+      <text x="700" y="122" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="13" font-weight="700" letter-spacing="0.4" fill="${t.titleFill}">Longest Streak</text>
+      <text x="700" y="144" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="12" font-weight="500" fill="${s.dateFill}">${escapeXml(stats.streak.longestRange)}</text>
+    </g>
+
+    <rect x="0.5" y="0.5" width="859" height="195" rx="19.5" fill="none" stroke="${t.outerStroke}" stroke-opacity="${t.outerStrokeOpacity}"/>
+  </g>
+</svg>
+`;
+}
+
 async function main() {
   const stats = await fetchStats(USERNAME);
   mkdirSync(ASSETS_DIR, { recursive: true });
   writeFileSync(resolve(ASSETS_DIR, 'stats-dark.svg'), renderSvg(stats, 'dark'), 'utf8');
   writeFileSync(resolve(ASSETS_DIR, 'stats-light.svg'), renderSvg(stats, 'light'), 'utf8');
+  writeFileSync(resolve(ASSETS_DIR, 'streak-dark.svg'), renderStreakSvg(stats, 'dark'), 'utf8');
+  writeFileSync(resolve(ASSETS_DIR, 'streak-light.svg'), renderStreakSvg(stats, 'light'), 'utf8');
   console.log(
-    `Generated stats-dark.svg and stats-light.svg for ${USERNAME}: Stars=${stats.stars}, Contributions=${stats.contributions}, Repos=${stats.repos}, Followers=${stats.followers}`
+    `Generated stats & streak SVGs for ${USERNAME}: Stars=${stats.stars}, Contributions=${stats.contributions}, Repos=${stats.repos}, Followers=${stats.followers}, CurrentStreak=${stats.streak.currentStreak} (${stats.streak.currentRange}), LongestStreak=${stats.streak.longestStreak} (${stats.streak.longestRange})`
   );
 }
 
