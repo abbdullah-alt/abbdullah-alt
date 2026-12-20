@@ -64,17 +64,17 @@
     <g class="stat-chip" style="animation-delay:0ms">
       <rect x="44" y="96" width="178" height="100" rx="16" fill="rgba(255,255,255,0.88)" stroke="#0969da" stroke-opacity="0.32"/>
       <text x="66" y="130" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="12" font-weight="800" letter-spacing="1.4" fill="#57606a">Stars</text>
-      <text x="66" y="174" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="36" font-weight="900" letter-spacing="-0.8" fill="#0969da">11</text>
+      <text x="66" y="174" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="36" font-weight="900" letter-spacing="-0.8" fill="#0969da">13</text>
     </g>
     <g class="stat-chip" style="animation-delay:90ms">
       <rect x="242" y="96" width="178" height="100" rx="16" fill="rgba(255,255,255,0.88)" stroke="#0969da" stroke-opacity="0.32"/>
       <text x="264" y="130" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="12" font-weight="800" letter-spacing="1.4" fill="#57606a">Contributions</text>
-      <text x="264" y="174" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="36" font-weight="900" letter-spacing="-0.8" fill="#0891b2">248</text>
+      <text x="264" y="174" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="36" font-weight="900" letter-spacing="-0.8" fill="#0891b2">250</text>
     </g>
     <g class="stat-chip" style="animation-delay:180ms">
       <rect x="440" y="96" width="178" height="100" rx="16" fill="rgba(255,255,255,0.88)" stroke="#0969da" stroke-opacity="0.32"/>
       <text x="462" y="130" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="12" font-weight="800" letter-spacing="1.4" fill="#57606a">Repos</text>
-      <text x="462" y="174" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="36" font-weight="900" letter-spacing="-0.8" fill="#8250df">7</text>
+      <text x="462" y="174" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="36" font-weight="900" letter-spacing="-0.8" fill="#8250df">9</text>
     </g>
     <g class="stat-chip" style="animation-delay:270ms">
       <rect x="638" y="96" width="178" height="100" rx="16" fill="rgba(255,255,255,0.88)" stroke="#0969da" stroke-opacity="0.32"/>
