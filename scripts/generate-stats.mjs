@@ -107,23 +107,28 @@ function formatDateRange(startStr, endStr, currentYear) {
   return `${formatDateLabel(startStr, showYear)} - ${formatDateLabel(endStr, showYear)}`;
 }
 
+const MS_PER_DAY = 86400000;
+const STREAK_EXPIRE_DAYS = 3; // Streak expires only after 3 full consecutive days with no contributions
+
 function computeStreakStats(dayMap, todayStr) {
   const days = [...dayMap.entries()]
     .filter(([date]) => date <= todayStr)
     .sort(([a], [b]) => a.localeCompare(b));
 
   const currentYear = parseIsoDate(todayStr).y;
+  const maxAllowedGapMs = STREAK_EXPIRE_DAYS * MS_PER_DAY;
   let firstContribDate = null;
   let longest = { count: 0, start: null, end: null };
   let run = { count: 0, start: null, end: null };
-  let prevMs = null;
+  let lastActiveMs = null;
 
   for (const [date, count] of days) {
-    const { ms } = parseIsoDate(date);
     if (count > 0) {
+      const { ms } = parseIsoDate(date);
       if (!firstContribDate) firstContribDate = date;
-      const isConsecutive = prevMs !== null && ms - prevMs === 86400000;
-      if (isConsecutive && run.count > 0) {
+      // Continues unless 3 or more consecutive days had 0 contributions (gap > 3 days)
+      const withinGrace = lastActiveMs !== null && ms - lastActiveMs <= maxAllowedGapMs;
+      if (withinGrace && run.count > 0) {
         run.count += 1;
         run.end = date;
       } else {
@@ -132,40 +137,39 @@ function computeStreakStats(dayMap, todayStr) {
       if (run.count > longest.count || (run.count === longest.count && run.end > (longest.end || ''))) {
         longest = { ...run };
       }
-    } else {
-      run = { count: 0, start: null, end: null };
+      lastActiveMs = ms;
     }
-    prevMs = ms;
   }
 
-  // Current streak: active if today or yesterday has contributions
+  // Current streak: stays active until 3 full consecutive days pass without contributions
   const todayMs = parseIsoDate(todayStr).ms;
-  const yesterdayMs = todayMs - 86400000;
+  const cutoffMs = todayMs - maxAllowedGapMs;
   let current = { count: 0, start: null, end: null };
 
   let idx = days.length - 1;
   while (idx >= 0 && days[idx][1] === 0) {
     const dayMs = parseIsoDate(days[idx][0]).ms;
-    if (dayMs < yesterdayMs) break;
+    if (dayMs < cutoffMs) break;
     idx -= 1;
   }
 
   if (idx >= 0 && days[idx][1] > 0) {
     const endMs = parseIsoDate(days[idx][0]).ms;
-    if (endMs >= yesterdayMs) {
+    if (endMs >= cutoffMs) {
       const endDate = days[idx][0];
       let startDate = endDate;
       let count = 1;
-      let expectedMs = endMs - 86400000;
+      let prevActiveMs = endMs;
       for (let i = idx - 1; i >= 0; i -= 1) {
         const [d, c] = days[i];
         const dMs = parseIsoDate(d).ms;
-        if (dMs === expectedMs && c > 0) {
+        if (prevActiveMs - dMs > maxAllowedGapMs) {
+          break;
+        }
+        if (c > 0) {
           count += 1;
           startDate = d;
-          expectedMs -= 86400000;
-        } else {
-          break;
+          prevActiveMs = dMs;
         }
       }
       current = { count, start: startDate, end: endDate };
